@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/app.css?v=3">
+<link rel="stylesheet" href="./css/app.css?v=4">
 </head>
 <body>
 <div class="app">
@@ -101,7 +101,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 4V6L7 10H4Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
       </header>
-      <p class="sub-line" id="adhkar-sub">—</p>
+      <div class="sub-row">
+        <p class="sub-line" id="adhkar-sub">—</p>
+        <button class="link-btn" id="adhkar-reset" hidden>تصفير</button>
+      </div>
       <div class="adhkar-items" id="adhkar-items"></div>
     </section>
 
@@ -223,6 +226,6 @@
   </div>
 
 </div>
-<script type="module" src="./js/app.js?v=3"></script>
+<script type="module" src="./js/app.js?v=4"></script>
 </body>
 </html>

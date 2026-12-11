@@ -9,8 +9,12 @@ const ICONS = {
   afterprayer: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/>',
 };
 
+const CKEY = 'athan.adhkar.v1';
 let data = [];
 let open = null;
+let counts = {};
+try { counts = JSON.parse(localStorage.getItem(CKEY) || '{}'); } catch { counts = {}; }
+function saveCounts() { try { localStorage.setItem(CKEY, JSON.stringify(counts)); } catch {} }
 let audio = null;
 let queue = [];
 let qIndex = -1;
@@ -20,6 +24,7 @@ export async function initAdhkar() {
   renderGrid();
   $('#adhkar-back').addEventListener('click', back);
   $('#adhkar-listen').addEventListener('click', toggleListen);
+  $('#adhkar-reset').addEventListener('click', resetCounts);
 }
 
 function renderGrid() {
@@ -49,6 +54,7 @@ function openCategory(id) {
   stopAudio();
   $('#adhkar-title').textContent = cat.title;
   $('#adhkar-sub').textContent = cat.sub + ' · ' + cat.items.length + ' ذكر';
+  $('#adhkar-reset').hidden = false;
   const box = $('#adhkar-items');
   box.innerHTML = '';
   cat.items.forEach((it, i) => {
@@ -64,14 +70,21 @@ function openCategory(id) {
         ${it.a ? '<button class="dhikr-audio" type="button" aria-label="سماع الذكر"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 4V6L7 10H4Z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>' : ''}
       </div>`;
     const btn = card.querySelector('.count-btn');
-    let left = it.c;
+    const ckey = cat.id + ':' + i;
+    let left = (ckey in counts) ? Math.max(0, Math.min(it.c, counts[ckey])) : it.c;
     const paint = () => {
-      if (it.c <= 1) { btn.textContent = 'مرة'; btn.classList.add('done'); card.classList.add('is-done'); return; }
+      if (it.c <= 1) {
+        btn.textContent = left > 0 ? 'مرة' : 'تم';
+        btn.classList.toggle('done', left <= 0);
+        card.classList.toggle('is-done', left <= 0);
+        return;
+      }
       btn.textContent = arNum(Math.max(0, left)) + ' / ' + arNum(it.c);
-      if (left <= 0) { btn.classList.add('done'); card.classList.add('is-done'); }
+      btn.classList.toggle('done', left <= 0);
+      card.classList.toggle('is-done', left <= 0);
     };
     btn.addEventListener('click', () => {
-      if (left > 0) left--;
+      if (left > 0) { left--; counts[ckey] = left; saveCounts(); }
       paint();
       if (left === 0 && navigator.vibrate) navigator.vibrate(12);
     });
@@ -82,6 +95,14 @@ function openCategory(id) {
   });
   showScreen('adhkar-detail');
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+}
+
+function resetCounts() {
+  if (!open) return;
+  open.items.forEach((it, i) => { delete counts[open.id + ':' + i]; });
+  saveCounts();
+  openCategory(open.id);
+  toast('العدادات اتصفّرت');
 }
 
 function back() {

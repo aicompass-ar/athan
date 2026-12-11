@@ -200,7 +200,10 @@ body.has-player #screens{padding-bottom:calc(var(--tabbar-h) + var(--safe-b) + 1
 }
 .adhkar-card .ac-arrow{width:20px;height:20px;color:var(--ink-faint);transform:rotate(180deg)}
 
-.sub-line{margin:2px 2px 14px;color:var(--ink-faint);font-size:13px}
+.sub-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 14px}
+.sub-row .sub-line{margin:0;color:var(--ink-faint);font-size:13px}
+.link-btn{background:transparent;border:0;color:var(--sand);font:600 13px var(--font-ui);min-height:40px;padding:0 6px}
+.link-btn[hidden]{display:none}
 .adhkar-items{display:grid;gap:12px}
 .dhikr{
   padding:18px 16px;border-radius:var(--r-lg);background:var(--night-600);

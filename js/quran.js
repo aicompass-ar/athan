@@ -3,6 +3,7 @@ import { settings, set, loadJSON, pad3, toast, soloPlay, $ } from './store.js';
 
 const CACHE = 'athan-quran';
 const DKEY = 'athan.downloaded.v1';
+const RKEY = 'athan.resume.v1';
 
 let surahs = [];
 let reciters = [];
@@ -11,6 +12,8 @@ let currentSurah = null;
 let repeatOne = false;
 let downloaded = new Set();
 let loading = false;
+let resume = null;          // { surah, time }
+let lastSave = 0;
 
 const ICON_PLAY = '<path d="M8 5.5v13l11-6.5L8 5.5Z" fill="currentColor"/>';
 const ICON_PAUSE = '<rect x="7" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/>';
@@ -32,6 +35,7 @@ function saveDownloaded() {
 export async function initQuran() {
   [surahs, reciters] = await Promise.all([loadJSON('./data/surahs.json'), loadJSON('./data/reciters.json')]);
   loadDownloaded();
+  try { resume = JSON.parse(localStorage.getItem(RKEY) || 'null'); } catch { resume = null; }
   renderReciters();
   renderSurahs('');
   $('#reciter-name').textContent = reciter().short;
@@ -45,7 +49,56 @@ export async function initQuran() {
   $('#player-close').addEventListener('click', closePlayer);
   $('#player-track').addEventListener('click', seek);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
+  restoreLast();
 }
+
+function saveResume() {
+  if (!audio || !currentSurah) return;
+  if (!audio.duration || audio.currentTime < 3) return;
+  const now = Date.now();
+  if (now - lastSave < 4000) return;
+  lastSave = now;
+  resume = { surah: currentSurah.n, time: Math.floor(audio.currentTime) };
+  try { localStorage.setItem(RKEY, JSON.stringify(resume)); } catch {}
+}
+
+/* يفتح المشغل على آخر سورة كان بيسمعها، واقف عند نفس المكان */
+async function restoreLast() {
+  if (!resume || !resume.surah) return;
+  const s = surahByN(resume.surah);
+  if (!s) return;
+  if (!audio) {
+    audio = new Audio();
+    audio.preload = 'metadata';
+    audio.addEventListener('ended', onEnded);
+    audio.addEventListener('timeupdate', paintProgress);
+    audio.addEventListener('timeupdate', saveResume);
+    audio.addEventListener('loadedmetadata', () => {
+      if (pendingSeek && audio.duration > pendingSeek + 10) audio.currentTime = pendingSeek;
+      pendingSeek = 0;
+    });
+    audio.addEventListener('timeupdate', saveResume);
+    audio.addEventListener('loadedmetadata', () => {
+      if (pendingSeek && audio.duration > pendingSeek + 10) audio.currentTime = pendingSeek;
+      pendingSeek = 0;
+      paintProgress();
+    });
+    audio.addEventListener('error', () => toast('تعذّر تشغيل السورة. جرّب تاني أو غيّر القارئ.'));
+  }
+  currentSurah = s;
+  pendingSeek = resume.time;
+  $('#player').hidden = false;
+  document.body.classList.add('has-player');
+  $('#player-surah').textContent = `${s.n}. سورة ${s.name}`;
+  $('#player-reciter').textContent = reciter().name;
+  audio.src = surahUrl(s.n);
+  paintPlaying(false);
+  paintDownloadState();
+  const mm = Math.floor(resume.time / 60), ss = String(resume.time % 60).padStart(2, '0');
+  $('#player-reciter').textContent = reciter().name + ' · وقفت عند ' + mm + ':' + ss;
+}
+
+let pendingSeek = 0;
 
 function renderReciters() {
   const box = $('#reciter-list');
@@ -111,10 +164,19 @@ export async function playSurah(n, keepPlaying = false) {
     audio.preload = 'metadata';
     audio.addEventListener('ended', onEnded);
     audio.addEventListener('timeupdate', paintProgress);
+    audio.addEventListener('timeupdate', saveResume);
+    audio.addEventListener('loadedmetadata', () => {
+      if (pendingSeek && audio.duration > pendingSeek + 10) audio.currentTime = pendingSeek;
+      pendingSeek = 0;
+    });
     audio.addEventListener('loadedmetadata', paintProgress);
     audio.addEventListener('error', () => toast('تعذّر تشغيل السورة. جرّب تاني أو غيّر القارئ.'));
   }
-  currentSurah = s;
+  const sameSurah = currentSurah && currentSurah.n === s.n;
+  if (!sameSurah) {
+    pendingSeek = (resume && resume.surah === s.n && resume.time > 5) ? resume.time : 0;
+    currentSurah = s;
+  }
   soloPlay(audio);
   $('#player').hidden = false;
   document.body.classList.add('has-player');
