@@ -73,6 +73,8 @@ function renderPrayer() {
   });
 
   $('#place-label').textContent = settings.place;
+  const mName = (METHODS[settings.method] || METHODS.egypt).name;
+  $('#method-line').textContent = 'طريقة الحساب: ' + mName + ' · ' + (Number(settings.madhab) === 2 ? 'الحنفي' : 'الشافعي');
   $('#method-select').value = settings.method;
   $('#voice-select').value = settings.voice;
   $$('#madhab-seg button').forEach(b => b.classList.toggle('is-on', Number(b.dataset.madhab) === Number(settings.madhab)));
@@ -91,7 +93,14 @@ function tick() {
   $('#countdown').textContent = formatCountdown(ms);
 
   const prev = previousPrayer(times, now);
-  const from = prev ? times[prev.key].getTime() : (nx.at.getTime() - 6 * 3600e3);
+  let from;
+  if (prev) from = times[prev.key].getTime();
+  else {
+    // قبل الفجر: آخر صلاة كانت العشاء امبارح
+    const y = new Date(now.getTime() - 86400000);
+    const yesterday = computeTimes(todayParts(y), settings.lat, settings.lng, settings);
+    from = yesterday.isha.getTime();
+  }
   const span = nx.at.getTime() - from;
   const pct = span > 0 ? Math.min(100, Math.max(0, ((now.getTime() - from) / span) * 100)) : 0;
   $('#hero-progress').style.width = pct + '%';
@@ -175,6 +184,7 @@ function fillSettings() {
 
 function wireSettings() {
   $('#open-settings').addEventListener('click', () => openSheet('sheet-settings'));
+  $('#method-line').addEventListener('click', () => openSheet('sheet-settings'));
   $$('[data-close]').forEach(b => b.addEventListener('click', () => {
     closeSheet('sheet-settings'); closeSheet('sheet-reciters');
   }));

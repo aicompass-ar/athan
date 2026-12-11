@@ -45,6 +45,7 @@ body{
 
 /* ---------- screens ---------- */
 #screens{padding-bottom:calc(var(--tabbar-h) + var(--safe-b) + 18px)}
+body.has-player #screens{padding-bottom:calc(var(--tabbar-h) + var(--safe-b) + 132px)}
 .screen{display:none;padding:0 18px}
 .screen.is-active{display:block;animation:fade .22s ease both}
 .screen.has-player{padding-bottom:110px}
@@ -191,7 +192,12 @@ body{
 .adhkar-card .ac-icon svg{width:24px;height:24px}
 .adhkar-card .ac-text{flex:1}
 .adhkar-card .ac-title{font-size:17px;font-weight:700}
-.adhkar-card .ac-sub{font-size:13px;color:var(--ink-faint);margin-top:2px}
+.adhkar-card .ac-sub{font-size:13px;color:var(--ink-faint)}
+.adhkar-card .ac-meta{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12.5px;color:var(--ink-faint)}
+.adhkar-card .ac-count{
+  padding:1px 9px;border-radius:99px;background:rgba(255,255,255,.06);
+  border:1px solid var(--line-soft);font-size:12px;color:var(--ink-dim);flex:none;
+}
 .adhkar-card .ac-arrow{width:20px;height:20px;color:var(--ink-faint);transform:rotate(180deg)}
 
 .sub-line{margin:2px 2px 14px;color:var(--ink-faint);font-size:13px}
@@ -294,9 +300,18 @@ body{
   padding:12px 14px;border-radius:var(--r-md);background:rgba(255,255,255,.03);border:1px solid var(--line-soft)}
 select{
   width:100%;min-height:52px;border-radius:var(--r-md);border:1px solid var(--line);
-  background:var(--night-600);color:var(--ink);font:600 15px var(--font-ui);padding:0 14px;
-  appearance:none;
+  background:var(--night-600);color:var(--ink);font:600 15px var(--font-ui);
+  padding:0 14px 0 38px;
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23EBCB92' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:left 12px center;background-size:18px;
 }
+.method-line{
+  display:block;width:100%;margin:2px 0 4px;padding:10px 2px;min-height:44px;
+  border:0;background:transparent;color:var(--ink-faint);font:600 13px var(--font-ui);text-align:right;
+}
+.method-line::after{content:" · تعديل";color:var(--sand)}
+.method-line:active{color:var(--sand)}
 .segmented{display:flex;gap:8px}
 .segmented button{
   flex:1;min-height:52px;border-radius:14px;border:1px solid var(--line);

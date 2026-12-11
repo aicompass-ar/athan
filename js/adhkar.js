@@ -33,7 +33,7 @@ function renderGrid() {
       <span class="ac-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[cat.id] || ICONS.afterprayer}</svg></span>
       <span class="ac-text">
         <span class="ac-title">${cat.title}</span>
-        <span class="ac-sub">${cat.sub} · ${cat.items.length} ذكر</span>
+        <span class="ac-meta"><span>${cat.sub}</span><span class="ac-count">${cat.items.length} ذكر</span></span>
       </span>
       <svg class="ac-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     `;
