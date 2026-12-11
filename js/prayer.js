@@ -10,17 +10,17 @@ const fixAngle = a => ((a % 360) + 360) % 360;
 const fixHour = a => { let h = a % 24; if (h < 0) h += 24; return h; };
 
 export const METHODS = {
-  egypt:     { name: 'الهيئة المصرية العامة للمسح', fajr: 19.5, isha: 17.5 },
-  mwl:       { name: 'رابطة العالم الإسلامي',        fajr: 18,   isha: 17 },
-  umm:       { name: 'أم القرى — مكة المكرمة',        fajr: 18.5, ishaMinutes: 90 },
-  isna:      { name: 'أمريكا الشمالية (ISNA)',        fajr: 15,   isha: 15 },
-  karachi:   { name: 'جامعة العلوم الإسلامية — كراتشي', fajr: 18, isha: 18 },
-  dubai:     { name: 'الإمارات — دبي',                fajr: 18.2, isha: 18.2 },
-  kuwait:    { name: 'الكويت',                        fajr: 18,   isha: 17.5 },
-  qatar:     { name: 'قطر',                           fajr: 18,   ishaMinutes: 90 },
-  singapore: { name: 'سنغافورة',                      fajr: 20,   isha: 18 },
-  turkey:    { name: 'تركيا (ديانت)',                 fajr: 18,   isha: 17 },
-  france:    { name: 'أوروبا — 12 درجة',              fajr: 12,   isha: 12 },
+  egypt:     { name: 'الهيئة المصرية العامة للمسح', short: 'الهيئة المصرية', fajr: 19.5, isha: 17.5 },
+  mwl:       { name: 'رابطة العالم الإسلامي',        short: 'رابطة العالم الإسلامي', fajr: 18,   isha: 17 },
+  umm:       { name: 'أم القرى — مكة المكرمة',        short: 'أم القرى', fajr: 18.5, ishaMinutes: 90 },
+  isna:      { name: 'أمريكا الشمالية (ISNA)',        short: 'ISNA', fajr: 15,   isha: 15 },
+  karachi:   { name: 'جامعة العلوم الإسلامية — كراتشي', short: 'كراتشي', fajr: 18, isha: 18 },
+  dubai:     { name: 'الإمارات — دبي',                short: 'دبي', fajr: 18.2, isha: 18.2 },
+  kuwait:    { name: 'الكويت',                        short: 'الكويت', fajr: 18,   isha: 17.5 },
+  qatar:     { name: 'قطر',                           short: 'قطر', fajr: 18,   ishaMinutes: 90 },
+  singapore: { name: 'سنغافورة',                      short: 'سنغافورة', fajr: 20,   isha: 18 },
+  turkey:    { name: 'تركيا (ديانت)',                 short: 'تركيا', fajr: 18,   isha: 17 },
+  france:    { name: 'أوروبا — 12 درجة',              short: 'أوروبا ١٢°', fajr: 12,   isha: 12 },
 };
 
 export const PRAYERS = [

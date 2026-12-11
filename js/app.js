@@ -73,7 +73,7 @@ function renderPrayer() {
   });
 
   $('#place-label').textContent = settings.place;
-  const mName = (METHODS[settings.method] || METHODS.egypt).name;
+  const mName = (METHODS[settings.method] || METHODS.egypt).short || (METHODS[settings.method] || METHODS.egypt).name;
   $('#method-line').textContent = 'طريقة الحساب: ' + mName + ' · ' + (Number(settings.madhab) === 2 ? 'الحنفي' : 'الشافعي');
   $('#method-select').value = settings.method;
   $('#voice-select').value = settings.voice;
@@ -83,12 +83,17 @@ function renderPrayer() {
   tick();
 }
 
+let shownNext = '';
+
 function tick() {
   const { times, tomorrow } = getTimes();
   const now = new Date();
   if (timesKey() !== cache.key) { renderPrayer(); return; }
 
   const nx = nextPrayer(times, tomorrow, now);
+  const key = nx.prayer.key + '@' + nx.at.toISOString();
+  if (shownNext && shownNext !== key) { shownNext = key; renderPrayer(); return; }
+  shownNext = key;
   const ms = nx.at - now;
   $('#countdown').textContent = formatCountdown(ms);
 
@@ -127,7 +132,7 @@ function checkAdhan(times, now) {
     if (!at) continue;
     const diff = now.getTime() - at.getTime();
     const id = p.key + '@' + at.toISOString().slice(0, 10);
-    if (diff >= 0 && diff < 90000 && !fired.has(id)) {
+    if (diff >= 0 && diff < 180000 && !fired.has(id)) {
       markFired(id);
       playAdhan(p);
     }
@@ -141,7 +146,9 @@ function playAdhan(prayer) {
   }
   soloPlay(adhanAudio);
   adhanAudio.src = voice().file;
-  adhanAudio.play().catch(() => {});
+  adhanAudio.muted = false;
+  const started = adhanAudio.play();
+  if (started && started.catch) started.catch(() => showAdhanBanner(prayer));
   if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
   notify('حان وقت ' + prayer.name, formatTime(getTimes().times[prayer.key]) + ' — الله أكبر');
   toast('الله أكبر — حان وقت ' + prayer.name, 4000);
@@ -162,6 +169,35 @@ async function notify(title, body) {
       renotify: true,
     });
   } catch {}
+}
+
+/* فكّ تشغيل الصوت من أول لمسة — كروم بيمنع التشغيل التلقائي قبل أي تفاعل */
+function unlockAudio() {
+  try {
+    if (!adhanAudio) adhanAudio = new Audio();
+    adhanAudio.muted = true;
+    adhanAudio.src = voice().file;
+    const p = adhanAudio.play();
+    if (p && p.then) p.then(() => { adhanAudio.pause(); adhanAudio.currentTime = 0; adhanAudio.muted = false; })
+      .catch(() => { adhanAudio.muted = false; });
+    else adhanAudio.muted = false;
+  } catch { }
+}
+
+function showAdhanBanner(prayer) {
+  const banner = $('#adhan-banner');
+  if (!banner) return;
+  $('#adhan-banner-title').textContent = 'حان وقت ' + prayer.name;
+  banner.hidden = false;
+  const play = $('#adhan-banner-play');
+  play.onclick = () => {
+    if (!adhanAudio) adhanAudio = new Audio();
+    adhanAudio.muted = false;
+    adhanAudio.src = voice().file;
+    adhanAudio.play().catch(() => toast('محتاج نت عشان تحمّل صوت الأذان'));
+    banner.hidden = true;
+  };
+  $('#adhan-banner-close').onclick = () => { banner.hidden = true; };
 }
 
 /* ---------------- الإعدادات ---------------- */
@@ -283,6 +319,8 @@ async function boot() {
   renderPrayer();
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderPrayer(); });
+
+  document.addEventListener('pointerdown', unlockAudio, { once: true });
 
   try { await initQuran(); } catch (e) { console.warn('quran', e); }
   try { await initAdhkar(); } catch (e) { console.warn('adhkar', e); }

@@ -355,3 +355,19 @@ select{
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
 }
+
+/* ---------- تنبيه الأذان ---------- */
+.adhan-banner{
+  position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);
+  z-index:30;max-width:536px;margin:0 auto;
+  display:flex;align-items:center;gap:12px;padding:14px 14px;
+  border-radius:18px;border:1px solid rgba(235,203,146,.55);
+  background:linear-gradient(150deg,#1b3d57,#122b3f);
+  box-shadow:0 18px 40px -18px #000;
+  animation:up .22s ease both;
+}
+.adhan-banner[hidden]{display:none}
+.adhan-banner .ab-text{flex:1;min-width:0}
+.adhan-banner strong{display:block;font-size:16px;color:var(--sand)}
+.adhan-banner span{display:block;font-size:12.5px;color:var(--ink-dim);margin-top:2px}
+.adhan-banner .ab-btn{width:auto;min-height:48px;padding:0 16px;margin:0;font-size:14px;border-radius:14px}
