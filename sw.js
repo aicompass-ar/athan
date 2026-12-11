@@ -1,5 +1,5 @@
 /* أذان — service worker: التطبيق يشتغل من غير نت بعد أول فتحة */
-const VERSION = 'athan-v1';
+const VERSION = 'athan-v2';
 const SHELL = [
   './', './index.html', './css/app.css',
   './js/store.js', './js/prayer.js', './js/app.js', './js/quran.js', './js/adhkar.js',
@@ -28,32 +28,30 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin !== location.origin) return;   // سور القرآن بتتم على طول من الشبكة
 
-  // ملفات التطبيق نفسه: من الكاش الأول وبعدين الشبكة
-  if (url.origin === location.origin) {
+  const isAudio = url.pathname.includes('/audio/');
+
+  if (isAudio) {
+    // ملفات الأذان والتسجيلات: من الكاش الأول (عشان تسمعها بدون نت)
     e.respondWith((async () => {
-      const cached = await caches.match(req, { ignoreSearch: true });
+      const cached = await caches.match(req);
       if (cached) return cached;
-      try {
-        const res = await fetch(req);
-        if (res.ok) {
-          const cache = await caches.open(VERSION);
-          cache.put(req, res.clone()).catch(() => {});
-        }
-        return res;
-      } catch (err) {
-        return cached || Response.error();
-      }
+      const res = await fetch(req);
+      if (res.ok) { const c = await caches.open(VERSION); c.put(req, res.clone()).catch(() => {}); }
+      return res;
     })());
     return;
   }
 
-  // سور القرآن: الشبكة الأول (عشان التحميل)، ومن الكاش لو مفيش نت
+  // ملفات التطبيق: الشبكة الأول (عشان أي تحديث يوصل لوحده)، والكاش لو مفيش نت
   e.respondWith((async () => {
     try {
-      return await fetch(req);
+      const res = await fetch(req, { cache: 'no-cache' });
+      if (res.ok) { const c = await caches.open(VERSION); c.put(req, res.clone()).catch(() => {}); }
+      return res;
     } catch (err) {
-      const cached = await caches.match(req);
+      const cached = await caches.match(req, { ignoreSearch: true });
       if (cached) return cached;
       throw err;
     }
