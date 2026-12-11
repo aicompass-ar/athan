@@ -1,0 +1,247 @@
+/* القرآن: ١١٤ سورة × ٧ قرّاء — بث من mp3quran مع تحميل للسورة للاستماع بدون نت */
+import { settings, set, loadJSON, pad3, toast, soloPlay, $ } from './store.js';
+
+const CACHE = 'athan-quran';
+const DKEY = 'athan.downloaded.v1';
+
+let surahs = [];
+let reciters = [];
+let audio = null;
+let currentSurah = null;
+let repeatOne = false;
+let downloaded = new Set();
+let loading = false;
+
+const ICON_PLAY = '<path d="M8 5.5v13l11-6.5L8 5.5Z" fill="currentColor"/>';
+const ICON_PAUSE = '<rect x="7" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/>';
+
+function reciter() {
+  return reciters.find(r => r.id === settings.reciter) || reciters[0];
+}
+function surahByN(n) { return surahs.find(s => s.n === n); }
+function surahUrl(n) { return reciter().server + pad3(n) + '.mp3'; }
+
+function loadDownloaded() {
+  try { downloaded = new Set(JSON.parse(localStorage.getItem(DKEY) || '[]')); }
+  catch { downloaded = new Set(); }
+}
+function saveDownloaded() {
+  try { localStorage.setItem(DKEY, JSON.stringify([...downloaded])); } catch {}
+}
+
+export async function initQuran() {
+  [surahs, reciters] = await Promise.all([loadJSON('./data/surahs.json'), loadJSON('./data/reciters.json')]);
+  loadDownloaded();
+  renderReciters();
+  renderSurahs('');
+  $('#reciter-name').textContent = reciter().short;
+  $('#surah-search').addEventListener('input', e => renderSurahs(e.target.value));
+  $('#open-reciters').addEventListener('click', () => openSheet('sheet-reciters'));
+  $('#player-toggle').addEventListener('click', togglePlay);
+  $('#player-next').addEventListener('click', () => step(1));
+  $('#player-prev').addEventListener('click', () => step(-1));
+  $('#player-repeat').addEventListener('click', toggleRepeat);
+  $('#player-download').addEventListener('click', downloadCurrent);
+  $('#player-close').addEventListener('click', closePlayer);
+  $('#player-track').addEventListener('click', seek);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
+}
+
+function renderReciters() {
+  const box = $('#reciter-list');
+  box.innerHTML = '';
+  reciters.forEach(r => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = r.id === settings.reciter ? 'is-on' : '';
+    b.innerHTML = `<span>${r.name}</span><span class="tick">${r.id === settings.reciter ? '✓' : ''}</span>`;
+    b.addEventListener('click', () => {
+      set('reciter', r.id);
+      $('#reciter-name').textContent = r.short;
+      renderReciters();
+      if (currentSurah) playSurah(currentSurah.n, true);
+      else toast('تم اختيار ' + r.short);
+      closeSheet('sheet-reciters');
+    });
+    box.appendChild(b);
+  });
+}
+
+function renderSurahs(q) {
+  const list = $('#surah-list');
+  const needle = (q || '').trim();
+  list.innerHTML = '';
+  surahs
+    .filter(s => !needle || s.name.includes(needle) || String(s.n) === needle)
+    .forEach(s => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = `
+        <span class="surah-num">${s.n}</span>
+        <span class="surah-name">${s.name}</span>
+        <span class="surah-meta">${s.ayahs} آية</span>
+        ${downloaded.has(s.n) ? '<svg class="dl" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+      `;
+      b.addEventListener('click', () => playSurah(s.n));
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+  if (!list.children.length) list.innerHTML = '<li style="padding:18px;color:#7E93A4;text-align:center">مفيش سورة بالاسم ده</li>';
+}
+
+async function srcFor(n) {
+  const url = surahUrl(n);
+  try {
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(url);
+    if (hit) {
+      const blob = await hit.blob();
+      return URL.createObjectURL(blob);
+    }
+  } catch {}
+  return url;
+}
+
+export async function playSurah(n, keepPlaying = false) {
+  const s = surahByN(n);
+  if (!s) return;
+  if (!audio) {
+    audio = new Audio();
+    audio.preload = 'metadata';
+    audio.addEventListener('ended', onEnded);
+    audio.addEventListener('timeupdate', paintProgress);
+    audio.addEventListener('loadedmetadata', paintProgress);
+    audio.addEventListener('error', () => toast('تعذّر تشغيل السورة. جرّب تاني أو غيّر القارئ.'));
+  }
+  currentSurah = s;
+  soloPlay(audio);
+  $('#player').hidden = false;
+  document.body.classList.add('has-player');
+  $('#player-surah').textContent = `${s.n}. سورة ${s.name}`;
+  $('#player-reciter').textContent = reciter().name;
+  $('#player-toggle').disabled = true;
+  try {
+    audio.src = await srcFor(n);
+    audio.loop = repeatOne;
+    await audio.play();
+    paintPlaying(true);
+  } catch (err) {
+    paintPlaying(false);
+    toast('محتاج نت عشان تشغّل السورة');
+  } finally {
+    $('#player-toggle').disabled = false;
+  }
+  paintDownloadState();
+  paintProgress();
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: 'سورة ' + s.name, artist: reciter().name, album: 'القرآن الكريم',
+      artwork: [{ src: './icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
+    });
+    navigator.mediaSession.setActionHandler('play', () => audio.play());
+    navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+    navigator.mediaSession.setActionHandler('nexttrack', () => step(1));
+    navigator.mediaSession.setActionHandler('previoustrack', () => step(-1));
+  }
+  const active = document.querySelector(`[data-screen="quran"]`);
+  if (active && active.classList.contains('is-active')) markActiveRow();
+}
+
+function markActiveRow() {
+  document.querySelectorAll('#surah-list button').forEach(b => b.classList.remove('is-on'));
+}
+
+function togglePlay() {
+  if (!audio || !currentSurah) return;
+  if (audio.paused) { soloPlay(audio); audio.play(); paintPlaying(true); }
+  else { audio.pause(); paintPlaying(false); }
+}
+
+function paintPlaying(playing) {
+  $('#player-icon').innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+  $('#player-toggle').setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
+}
+
+function step(dir) {
+  if (!currentSurah) return;
+  let n = currentSurah.n + dir;
+  if (n > 114) n = 1;
+  if (n < 1) n = 114;
+  playSurah(n);
+}
+
+function onEnded() {
+  if (repeatOne) { audio.currentTime = 0; audio.play(); return; }
+  step(1);
+}
+
+function toggleRepeat() {
+  repeatOne = !repeatOne;
+  if (audio) audio.loop = repeatOne;
+  $('#player-repeat').classList.toggle('is-on', repeatOne);
+  toast(repeatOne ? 'تكرار السورة: شغال' : 'تكرار السورة: مقفول');
+}
+
+function paintProgress() {
+  if (!audio || !audio.duration) return;
+  const pct = Math.min(100, (audio.currentTime / audio.duration) * 100);
+  $('#player-progress').style.width = pct + '%';
+}
+
+function seek(e) {
+  if (!audio || !audio.duration) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  const x = Math.min(Math.max(e.clientX - r.left, 0), r.width);
+  const ratio = 1 - x / r.width;          // الشريط من اليمين للشمال
+  audio.currentTime = audio.duration * ratio;
+}
+
+function paintDownloadState() {
+  const btn = $('#player-download');
+  const has = currentSurah && downloaded.has(currentSurah.n);
+  btn.classList.toggle('is-ok', !!has);
+  btn.setAttribute('aria-label', has ? 'السورة محمّلة' : 'تحميل السورة للاستماع بدون نت');
+}
+
+async function downloadCurrent() {
+  if (!currentSurah || loading) return;
+  const n = currentSurah.n;
+  if (downloaded.has(n)) { toast('السورة دي محمّلة بالفعل'); return; }
+  loading = true;
+  toast('بنحمّل سورة ' + currentSurah.name + '…');
+  try {
+    const url = surahUrl(n);
+    const res = await fetch(url, { mode: 'cors' });
+    if (!res.ok) throw new Error('bad');
+    const cache = await caches.open(CACHE);
+    await cache.put(url, res.clone());
+    downloaded.add(n);
+    saveDownloaded();
+    paintDownloadState();
+    renderSurahs($('#surah-search').value);
+    toast('تم التحميل — تسمعها بدون نت');
+  } catch (e) {
+    toast('التحميل فشل. اتأكد من النت وجرّب تاني');
+  } finally {
+    loading = false;
+  }
+}
+
+function closePlayer() {
+  if (audio) { audio.pause(); audio.removeAttribute('src'); }
+  $('#player').hidden = true;
+  document.body.classList.remove('has-player');
+  paintPlaying(false);
+}
+
+/* ---- شيتات ---- */
+export function openSheet(id) {
+  const s = document.getElementById(id);
+  if (!s) return;
+  s.hidden = false;
+}
+export function closeSheet(id) {
+  const s = document.getElementById(id);
+  if (s) s.hidden = true;
+}
