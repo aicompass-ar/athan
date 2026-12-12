@@ -80,6 +80,7 @@ function renderPrayer() {
   $$('#madhab-seg button').forEach(b => b.classList.toggle('is-on', Number(b.dataset.madhab) === Number(settings.madhab)));
   $('#toggle-adhan').setAttribute('aria-checked', String(!!settings.adhanOn));
   $('#toggle-notify').setAttribute('aria-checked', String(!!settings.notify));
+  paintAdhanHint();
   tick();
 }
 
@@ -134,6 +135,14 @@ function voice() { return VOICES.find(v => v.id === settings.voice) || VOICES[0]
 /* لو التطبيق شغّال جوّه تطبيق أندرويد (APK)، بنبعت له مواقيت اليوم وبكره
    عشان يظبّط منبهات النظام اللي بترن والتليفون مقفول */
 let lastNativeSync = 0;
+function paintAdhanHint() {
+  const el = document.getElementById('adhan-hint');
+  if (!el) return;
+  el.textContent = inNativeApp()
+    ? 'يرن لوحده في ميعاد كل صلاة، حتى والتليفون مقفول. اختار صوت الأذان اللي تحبه من تحت.'
+    : 'بيرن لوحده في ميعاد كل صلاة — والتطبيق مفتوح. سيب التطبيق مفتوح وقت الصلاة (ولو فتحته خلال ٢٠ دقيقة بعد الأذان هيرن).';
+}
+
 function syncNative(times, tomorrow) {
   try {
     if (!window.AthanNative || typeof window.AthanNative.schedule !== 'function') return;
@@ -319,7 +328,12 @@ window.addEventListener('beforeinstallprompt', e => {
   showInstallCard();
 });
 
+function inNativeApp() {
+  return !!(window.AthanNative && typeof window.AthanNative.schedule === 'function');
+}
+
 function showInstallCard() {
+  if (inNativeApp()) return;                  // جوّه تطبيق أندرويد مفيش داعي نثبت حاجة
   if (document.getElementById('install-card')) return;
   if (window.matchMedia('(display-mode: standalone)').matches) return;
   const card = document.createElement('div');
