@@ -111,6 +111,7 @@ function tick() {
   $('#hero-progress').style.width = pct + '%';
 
   checkAdhan(times, now);
+  syncNative(times, tomorrow);
 }
 
 /* ---------------- الأذان ---------------- */
@@ -129,6 +130,23 @@ function markFired(id) {
 const CATCHUP_MS = 20 * 60000;
 
 function voice() { return VOICES.find(v => v.id === settings.voice) || VOICES[0]; }
+
+/* لو التطبيق شغّال جوّه تطبيق أندرويد (APK)، بنبعت له مواقيت اليوم وبكره
+   عشان يظبّط منبهات النظام اللي بترن والتليفون مقفول */
+let lastNativeSync = 0;
+function syncNative(times, tomorrow) {
+  try {
+    if (!window.AthanNative || typeof window.AthanNative.schedule !== 'function') return;
+    if (Date.now() - lastNativeSync < 30 * 60000) return;
+    const out = [];
+    for (const p of PRAYERS) {
+      if (p.notPrayer) continue;
+      if (times && times[p.key]) out.push({ name: p.name, at: times[p.key].getTime() });
+      if (tomorrow && tomorrow[p.key]) out.push({ name: p.name, at: tomorrow[p.key].getTime() });
+    }
+    if (out.length) { window.AthanNative.schedule(JSON.stringify(out)); lastNativeSync = Date.now(); }
+  } catch {}
+}
 
 function checkAdhan(times, now) {
   if (!settings.adhanOn) return;
