@@ -208,9 +208,11 @@ function markFired(id) {
   try { localStorage.setItem('athan.fired', JSON.stringify(list)); } catch {}
 }
 
-/* لو التطبيق رجع يشتغل بعد وقت الصلاة (أندرويد بيوقّف الصفحة وهي مقفولة)،
-   بندوّر على الصلاة اللي فاتت في آخر ٢٠ دقيقة ونشغّل الأذان بدل ما يضيع */
-const CATCHUP_MS = 20 * 60000;
+/* الأذان بيرنّ مرة واحدة في وقته بس، من منبه أندرويد.
+   لو الصلاة عدّت قبل ما التطبيق يتفتح، مايرنّش تاني — بنعلّمها كإنها رنّت.
+   النافذة الصغيرة دي بس عشان التيك اللي ممكن يتأخر ثانية أو اتنين والتطبيق مفتوح. */
+const CATCHUP_MS = 90 * 1000;
+let bootAt = 0;   // ساعة العرض وقت فتح التطبيق
 
 function voice() { return VOICES.find(v => v.id === settings.voice) || VOICES[0]; }
 
@@ -263,6 +265,8 @@ function checkAdhan(times, now) {
     if (!at) continue;
     const diff = now.getTime() - at.getTime();
     const id = p.key + '@' + at.toISOString().slice(0, 10);
+    // الصلاة اللي وقتها عدّى قبل ما التطبيق يتفتح: تتعلّم كإنها رنّت، وماتشغّلش صوت
+    if (bootAt && at.getTime() < bootAt) { if (!fired.has(id)) markFired(id); continue; }
     if (diff >= 0 && diff < CATCHUP_MS && !fired.has(id)) {
       markFired(id);
       playAdhan(p);
@@ -668,6 +672,8 @@ function showInstallCard() {
 
 /* ---------------- تشغيل ---------------- */
 async function boot() {
+  setZoneShift(zoneShiftFor(settings));
+  bootAt = shiftedNow().getTime();      // أي صلاة وقتها عدّى قبل كده مش هترنّ تاني
   fillSettings();
   wireSettings();
   fillCountrySelect();
