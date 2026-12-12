@@ -11,7 +11,12 @@ export const DEFAULTS = {
   voice: 'abdulbasit',
   notify: true,
   reciter: 'minshawi',
+  // تعديل كل صلاة بالدقايق: موجب = تأخير، سالب = تقديم
+  offsets: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
 };
+
+export const OFFSET_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+export const OFFSET_LIMIT = 30;
 
 export const VOICES = [
   { id: 'abdulbasit', name: 'الشيخ عبد الباسط عبد الصمد', file: './audio/adhan/abdulbasit.mp3' },
@@ -31,6 +36,13 @@ function read() {
 }
 
 export const settings = read();
+
+// تأكيد إن تعديلات المواقيت موجودة وكلها أرقام في الحدود
+settings.offsets = OFFSET_KEYS.reduce((acc, k) => {
+  const v = Number((settings.offsets || {})[k] || 0);
+  acc[k] = Math.max(-OFFSET_LIMIT, Math.min(OFFSET_LIMIT, isFinite(v) ? Math.round(v) : 0));
+  return acc;
+}, {});
 
 // لو الصوت المحفوظ اتشال من القايمة، نرجّعه لأول صوت بدل ما يبقى فاضي
 if (!VOICES.some(v => v.id === settings.voice)) {

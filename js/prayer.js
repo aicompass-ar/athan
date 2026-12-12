@@ -59,6 +59,72 @@ function hourAngle(altitude, lat, decl) {
   return acos(c) / 15;
 }
 
+/** تقديم/تأخير مواقيت كل صلاة لوحدها بالدقايق (موجب = تأخير، سالب = تقديم) */
+export function applyOffsets(times, offsets) {
+  if (!times) return times;
+  const out = {};
+  for (const k of Object.keys(times)) {
+    const m = Number((offsets && offsets[k]) || 0);
+    out[k] = (m && times[k]) ? new Date(times[k].getTime() + m * 60000) : times[k];
+  }
+  return out;
+}
+
+const HIJRI_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+
+const hijriFmt = (() => {
+  try { return new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  catch { return null; }
+})();
+
+/* لو المتصفح ماعندوش تقويم أم القرى، تحويل حسابي بسيط */
+function hijriArithmetic(date) {
+  const jd = Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 86400000) + 2440588;
+  const l0 = jd - 1948440 + 10632;
+  const n = Math.floor((l0 - 1) / 10631);
+  let l = l0 - 10631 * n + 354;
+  const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+  l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+  const m = Math.floor((24 * l) / 709);
+  const d = l - Math.floor((709 * m) / 24);
+  const y = 30 * n + j - 30;
+  return `${d} ${HIJRI_MONTHS[m - 1] || ''} ${y} هـ`;
+}
+
+/** التاريخ الهجري كنص جاهز */
+export function hijriString(date) {
+  if (hijriFmt) {
+    try {
+      const t = hijriFmt.format(date);
+      return /هـ/.test(t) ? t : t + ' هـ';
+    } catch {}
+  }
+  return hijriArithmetic(date);
+}
+
+/** التاريخ الميلادي كامل */
+const gregFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+export function gregorianString(date) { return gregFmt.format(date); }
+
+/** حالة التوقيت المحلي: صيفي/شتوي وفرق UTC — بيتحسب من الجهاز نفسه */
+export function tzInfo(now = new Date()) {
+  const off = -now.getTimezoneOffset();
+  const y = now.getFullYear();
+  const jan = -new Date(y, 0, 1).getTimezoneOffset();
+  const jul = -new Date(y, 6, 1).getTimezoneOffset();
+  const std = Math.min(jan, jul);
+  const hasDst = jan !== jul;
+  const dst = hasDst && off > std;
+  const sign = off < 0 ? '−' : '+';
+  const a = Math.abs(off);
+  const hh = Math.floor(a / 60), mm = a % 60;
+  const utc = `UTC${sign}${hh}${mm ? ':' + String(mm).padStart(2, '0') : ''}`;
+  let zone = '';
+  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
+  const kind = hasDst ? (dst ? 'توقيت صيفي' : 'توقيت شتوي') : 'توقيت ثابت';
+  return { offset: off, dst, hasDst, utc, zone, kind, text: `${kind} · ${utc}` };
+}
+
 /** مواقيت يوم معيّن. date = {y, m, d} بالتاريخ المحلي. ترجع كائن Date لكل وقت. */
 export function computeTimes(date, lat, lng, { method = 'egypt', madhab = 1 } = {}) {
   const m = METHODS[method] || METHODS.egypt;

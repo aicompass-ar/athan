@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/app.css?v=28">
+<link rel="stylesheet" href="./css/app.css?v=29">
 </head>
 <body>
 <div class="app">
@@ -26,41 +26,93 @@
     <!-- ============ الصلاة ============ -->
     <section class="screen is-active" data-screen="prayer">
       <header class="topbar">
+        <button class="icon-btn" id="open-month" aria-label="مواقيت الشهر">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M7.5 13.8h2.4M14 13.8h2.4M7.5 17h2.4M14 17h2.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
         <div class="brand">
           <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.2a8.8 8.8 0 1 0 5.3 11.2A7.3 7.3 0 0 1 15.5 3.2Z" fill="currentColor"/></svg>
           <h1>أذان</h1>
         </div>
-        <button class="icon-btn" id="open-settings" aria-label="الإعدادات">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.4-2.3 1a7.4 7.4 0 0 0-1.7-1L15 3.5H9L8.6 6a7.4 7.4 0 0 0-1.7 1l-2.3-1-2 3.4L4.6 11a7.6 7.6 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h6l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.3 1 2-3.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        </button>
+        <div class="top-actions">
+          <button class="icon-btn" id="speak-next" aria-label="شغّل صوت الأذان">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 4V6L7 10H4Z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <button class="icon-btn" id="open-settings" aria-label="الإعدادات">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.4-2.3 1a7.4 7.4 0 0 0-1.7-1L15 3.5H9L8.6 6a7.4 7.4 0 0 0-1.7 1l-2.3-1-2 3.4L4.6 11a7.6 7.6 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h6l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.3 1 2-3.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
       </header>
 
-      <p class="date-line" id="date-line">—</p>
+      <div class="panes" id="panes">
 
-      <div class="hero">
-        <div class="hero-top">
-          <span class="hero-label">الصلاة القادمة</span>
-          <span class="hero-live" id="hero-live"></span>
+        <!-- ---------- الرئيسية: التاريخ + القبلة ---------- -->
+        <div class="pane" data-pane="0">
+          <div class="mihrab">
+            <svg class="mihrab-frame" viewBox="0 0 360 250" preserveAspectRatio="none" aria-hidden="true">
+              <path class="mf-outer" d="M6 220V152c0-46 28-80 78-100 22-9 46-19 96-40 50 21 74 31 96 40 50 20 78 54 78 100v68c0 11-9 20-20 20H26c-11 0-20-9-20-20Z"/>
+              <path class="mf-inner" d="M20 214V156c0-40 24-70 68-88 22-9 46-19 92-38 46 19 70 29 92 38 44 18 68 48 68 88v58"/>
+            </svg>
+            <div class="mihrab-body">
+              <p class="hijri-date" id="date-line">—</p>
+              <p class="greg-date" id="tz-line"></p>
+              <div class="next-block">
+                <span class="hero-label">الصلاة القادمة</span>
+                <div class="next-row"><strong id="next-name">—</strong><span class="next-time" id="next-time">—</span></div>
+                <div class="countdown" id="countdown">—</div>
+                <div class="next-meta"><span id="next-in">—</span><span class="sep">·</span><span id="hero-live">—</span></div>
+              </div>
+              <div class="hero-track"><span id="hero-progress"></span></div>
+            </div>
+          </div>
+
+          <div class="compass" id="compass">
+            <div class="compass-rose" id="compass-rose">
+              <span class="cardinal n">ش</span>
+              <span class="cardinal e">ق</span>
+              <span class="cardinal s">ج</span>
+              <span class="cardinal w">غ</span>
+            </div>
+            <div class="qibla-arrow" id="qibla-arrow">
+              <svg viewBox="0 0 24 44" aria-hidden="true">
+                <path d="M12 2 21 28 12 23 3 28Z" fill="currentColor"/>
+                <path d="M12 24v18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="compass-center">
+              <span class="cc-deg" id="qibla-deg">—</span>
+              <span class="cc-label">القبلة</span>
+            </div>
+            <div class="compass-hub"></div>
+          </div>
+          <p class="qibla-status" id="qibla-status">بوصلة التليفون…</p>
+
+          <div class="loc-row">
+            <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>
+            <span id="place-label">زاوية النجار — قليوب</span>
+            <button class="ghost-btn" id="use-location">حدّد موقعي</button>
+          </div>
+
+          <button class="method-line" id="method-line">طريقة الحساب: —</button>
+
+          <div class="note-card">
+            <strong>الأذان</strong>
+            <p class="adhan-hint" id="adhan-hint">—</p>
+          </div>
+          <p class="swipe-hint">اسحب لليمين ← مواقيت الأسبوع ← ثم الشهر كامل</p>
         </div>
-        <div class="hero-name" id="next-name">—</div>
-        <div class="hero-countdown" id="countdown">—</div>
-        <div class="hero-meta"><span id="next-time">—</span> <span class="dot">•</span> <span id="next-in">—</span></div>
-        <div class="hero-track"><span id="hero-progress"></span></div>
-      </div>
 
-      <div class="loc-row">
-        <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>
-        <span id="place-label">زاوية النجار — قليوب</span>
-        <button class="ghost-btn" id="use-location">حدّد موقعي</button>
-      </div>
+        <!-- ---------- الأسبوع ---------- -->
+        <div class="pane" data-pane="1">
+          <h2 class="pane-title">مواقيت الأسبوع</h2>
+          <div class="table-wrap"><table class="month-table" id="week-table"></table></div>
+        </div>
 
-      <ul class="prayer-list" id="prayer-list"></ul>
+        <!-- ---------- الشهر ---------- -->
+        <div class="pane" data-pane="2">
+          <h2 class="pane-title" id="month-title">مواقيت الشهر</h2>
+          <div class="table-wrap"><table class="month-table" id="month-table"></table></div>
+        </div>
 
-      <button class="method-line" id="method-line">طريقة الحساب: —</button>
-
-      <div class="note-card">
-        <strong>الأذان</strong>
-        <p>بيرن لوحده وقت كل صلاة والتطبيق مفتوح. سيبه في الخلفية (ما تقفلوش من قائمة التطبيقات) عشان تسمعه.</p>
       </div>
     </section>
 
@@ -202,6 +254,13 @@
       </div>
 
       <div class="field">
+        <label>تعديل مواقيت الأذان</label>
+        <div class="offsets-list" id="offsets-list"></div>
+        <p class="field-hint">قدّم أو أخّر كل صلاة بالدقايق عشان تطابق أذان مسجدك. التعديل بيمشي على المواقيت وعلى منبهات أندرويد نفسها.</p>
+        <button class="ghost-btn wide" id="offsets-reset">رجّع المواقيت زي الحساب</button>
+      </div>
+
+      <div class="field">
         <label for="voice-select">صوت الأذان</label>
         <select id="voice-select"></select>
       </div>
@@ -209,7 +268,7 @@
       <div class="field row">
         <div>
           <label class="inline">الأذان في وقته</label>
-          <p class="field-hint" id="adhan-hint">بيرن لوحده في ميعاد كل صلاة — والتطبيق مفتوح. سيب التطبيق مفتوح وقت الصلاة (ولو فتحته خلال ٢٠ دقيقة بعد الأذان هيرن).</p>
+          <p class="field-hint adhan-hint">بيرن لوحده في ميعاد كل صلاة — والتطبيق مفتوح. سيب التطبيق مفتوح وقت الصلاة (ولو فتحته خلال ٢٠ دقيقة بعد الأذان هيرن).</p>
         </div>
         <button class="switch" id="toggle-adhan" role="switch" aria-checked="true"><span></span></button>
       </div>
@@ -240,6 +299,6 @@
   </div>
 
 </div>
-<script type="module" src="./js/app.js?v=28"></script>
+<script type="module" src="./js/app.js?v=29"></script>
 </body>
 </html>
