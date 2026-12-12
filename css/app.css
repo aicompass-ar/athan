@@ -608,4 +608,4 @@ select{
 
 #player-download.stream-only{display:none}
 
-.qr-img{display:block;width:min(260px,68vw);height:auto;margin:12px auto 0;border-radius:10px}
+.qr-img{display:block;width:min(260px,68vw);height:auto;margin:0 auto;border-radius:10px}
