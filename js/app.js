@@ -303,6 +303,9 @@ function checkAdhan(times, now) {
     if (bootAt && at.getTime() < bootAt) { if (!fired.has(id)) markFired(id); continue; }
     if (diff >= 0 && diff < CATCHUP_MS && !fired.has(id)) {
       markFired(id);
+      // Don't play a second copy in the WebView when Android owns this alarm.
+      const realAt = at.getTime() - zoneShift() * 60000;
+      if (window.AthanNative?.handlesScheduledAdhan?.(realAt)) continue;
       playAdhan(p);
     }
   }
