@@ -16,6 +16,8 @@ let resume = null;          // { surah, time }
 let lastSave = 0;
 let switching = false;      // بنبدّل سورة: ممنوع نبلّغ النظام إن ده "وقف"
 let prefetch = { n: 0, src: null, reciter: '' };
+let handoffArmed = false;   // بدأنا تسليم السورة قبل ما تخلص
+const HANDOFF_LEAD = 1.2;   // ثانية ونص قبل النهاية
 
 const ICON_PLAY = '<path d="M8 5.5v13l11-6.5L8 5.5Z" fill="currentColor"/>';
 const ICON_PAUSE = '<rect x="7" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/>';
@@ -153,6 +155,7 @@ function ensureAudio() {
   document.body.appendChild(audio);   // مربوط في الصفحة عشان يكمّل شغّال في الخلفية
   audio.addEventListener('ended', onEnded);
   audio.addEventListener('timeupdate', paintProgress);
+  audio.addEventListener('timeupdate', checkHandoff);
   audio.addEventListener('timeupdate', saveResume);
   audio.addEventListener('timeupdate', syncPositionState);
   audio.addEventListener('loadedmetadata', onMeta);
@@ -172,7 +175,19 @@ function ensureAudio() {
   return audio;
 }
 
+/* بنسلّم للسورة الجاية قبل ما الحالية تخلص، فالعنصر ما بيوصلش لـ ended وما بيقفش لوحده */
+function checkHandoff() {
+  if (switching || handoffArmed || repeatOne) return;
+  if (!audio || !currentSurah) return;
+  const d = audio.duration;
+  if (!isFinite(d) || d <= 0) return;
+  if (audio.currentTime < d - HANDOFF_LEAD) return;
+  handoffArmed = true;
+  autoAdvance();
+}
+
 function onMeta() {
+  handoffArmed = false;
   if (pendingSeek && audio.duration > pendingSeek + 10) audio.currentTime = pendingSeek;
   pendingSeek = 0;
   paintProgress();
@@ -240,6 +255,7 @@ export async function playSurah(n, keepPlaying = false) {
   $('#player-reciter').textContent = reciter().name;
   $('#player-toggle').disabled = true;
   switching = true;
+  handoffArmed = false;
   try {
     audio.src = await srcFor(n);
     audio.loop = repeatOne;
@@ -301,6 +317,7 @@ function autoAdvance() {
   const ready = (prefetch.n === n && prefetch.reciter === r) ? prefetch.src : null;
 
   switching = true;
+  handoffArmed = false;
   currentSurah = s;
   updateMetadata();                       // قبل ما نغيّر المصدر
   $('#player').hidden = false;
