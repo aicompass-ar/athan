@@ -1,5 +1,5 @@
 /* أذان — التطبيق: المواقيت، الأذان، الإشعارات، التنقل */
-import { computeTimes, applyOffsets, METHODS, PRAYERS, todayParts, nextPrayer, previousPrayer, formatTime, formatCountdown, hijriString, gregorianString, tzInfo, setZoneShift, zoneShift, zoneShiftFor, shiftedNow, targetOffsetMin, deviceOffsetMin, stdOffsetMin } from './prayer.js';
+import { computeTimes, applyOffsets, METHODS, PRAYERS, todayParts, nextPrayer, previousPrayer, formatTime, formatCountdown, hijriParts, hijriString, gregorianString, tzInfo, setZoneShift, zoneShift, zoneShiftFor, shiftedNow, targetOffsetMin, deviceOffsetMin, stdOffsetMin } from './prayer.js';
 import { settings, set, VOICES, OFFSET_KEYS, OFFSET_LIMIT, toast, $, $$, soloPlay, applyVolume, volumeLevel } from './store.js';
 import { initQuran, openSheet, closeSheet } from './quran.js';
 import { initAdhkar } from './adhkar.js';
@@ -114,16 +114,19 @@ const TCOLS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const THEAD = ['اليوم', 'الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
 
 /* جدول مواقيت لأي مجموعة أيام — نفس الجدول بيستخدم للأسبوع والشهر */
-function tableHTML(days) {
+function tableHTML(days, hijriFirst = false) {
   const now = shiftedNow();
   const wd = new Intl.DateTimeFormat('ar-EG', { weekday: 'short' });
-  let html = '<thead><tr>' + THEAD.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>';
+  let html = '<thead><tr>' + THEAD.map((h, i) => `<th scope="col">${hijriFirst && !i ? 'اليوم الهجري' : h}</th>`).join('') + '</tr></thead><tbody>';
   days.forEach(day => {
     const t = applyOffsets(computeTimes({ y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate() },
       settings.lat, settings.lng, settings), settings.offsets);
     const isToday = day.toDateString() === now.toDateString();
-    const hij = hijriString(day).split(' ')[0];
-    html += `<tr class="${isToday ? 'is-today' : ''}"><td class="day">${wd.format(day)} ${day.getDate()}<small>${hij}</small></td>` +
+    const hij = hijriParts(day).day;
+    const label = hijriFirst
+      ? `${wd.format(day)} ${hij}<small><bdi>${day.getDate()}/${day.getMonth() + 1}</bdi></small>`
+      : `${wd.format(day)} ${day.getDate()}<small>${hij}</small>`;
+    html += `<tr class="${isToday ? 'is-today' : ''}"><td class="day">${label}</td>` +
       TCOLS.map(k => `<td>${hm(t[k])}</td>`).join('') + '</tr>';
   });
   return html + '</tbody>';
@@ -142,19 +145,24 @@ function renderMonth() {
   const t = $('#month-table');
   if (!t) return;
   const now = shiftedNow();
-  const y = now.getFullYear(), m = now.getMonth();
-  const total = new Date(y, m + 1, 0).getDate();
+  const { day, month, year } = hijriParts(now);
+  const dayAt = delta => new Date(now.getFullYear(), now.getMonth(), now.getDate() + delta, 12);
   const title = $('#month-title');
-  if (title) {
-    const name = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' }).format(now);
-    title.textContent = 'مواقيت ' + name;
-  }
+  if (title) title.textContent = `مواقيت ${month} ${year} هـ`;
   const days = [];
-  for (let d = 1; d <= total; d++) days.push(new Date(y, m, d));
-  t.innerHTML = tableHTML(days);
+  for (let i = 1 - day; i < 31; i++) {
+    const date = dayAt(i), h = hijriParts(date);
+    if (h.month !== month || h.year !== year) break;
+    days.push(date);
+  }
+  t.innerHTML = tableHTML(days, true);
 }
 
-function renderTables() { renderWeek(); renderMonth(); }
+let tableDay;
+function renderTables() {
+  renderWeek(); renderMonth();
+  tableDay = shiftedNow().toDateString();
+}
 
 /* ---------- شاشة الصلاة ---------- */
 function renderPrayer() {
@@ -197,6 +205,7 @@ function tick() {
   const now = shiftedNow();
   if (timesKey() !== cache.key) { renderPrayer(); return; }
 
+  if (tableDay && tableDay !== now.toDateString()) renderTables();
   const nx = nextPrayer(times, tomorrow, now);
   paintCountdown(nx, now);
   const key = nx.prayer.key + '@' + nx.at.toISOString();

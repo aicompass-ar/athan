@@ -126,7 +126,10 @@ export function applyOffsets(times, offsets) {
 const HIJRI_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
 
 const hijriFmt = (() => {
-  try { return new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  try {
+    const fmt = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+    return fmt.resolvedOptions().calendar === 'islamic-umalqura' ? fmt : null;
+  }
   catch { return null; }
 })();
 
@@ -141,18 +144,25 @@ function hijriArithmetic(date) {
   const m = Math.floor((24 * l) / 709);
   const d = l - Math.floor((709 * m) / 24);
   const y = 30 * n + j - 30;
-  return `${d} ${HIJRI_MONTHS[m - 1] || ''} ${y} هـ`;
+  return { day: d, month: HIJRI_MONTHS[m - 1] || '', year: y };
 }
 
-/** التاريخ الهجري كنص جاهز */
-export function hijriString(date) {
-  if (hijriFmt) {
-    try {
-      const t = hijriFmt.format(date);
-      return /هـ/.test(t) ? t : t + ' هـ';
-    } catch {}
-  }
+/** التقويم نفسه لشاشة الصلاة وجدول الشهر */
+export function hijriParts(date) {
+  try {
+    if (hijriFmt) {
+      const parts = Object.fromEntries(hijriFmt.formatToParts(date).map(p => [p.type, p.value]));
+      if (+parts.day && parts.month && +parts.year) {
+        return { day: +parts.day, month: parts.month, year: +parts.year };
+      }
+    }
+  } catch {}
   return hijriArithmetic(date);
+}
+
+export function hijriString(date) {
+  const { day, month, year } = hijriParts(date);
+  return `${day} ${month} ${year} هـ`;
 }
 
 /** التاريخ الميلادي كامل */
