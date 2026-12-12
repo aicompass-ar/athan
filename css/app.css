@@ -452,7 +452,7 @@ select{
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
   padding:60px 26px 26px;text-align:center;color:var(--green-ink);
 }
-.screen[data-screen="prayer"]{position:relative}
+.screen[data-screen="prayer"]{position:relative;padding:0}
 .screen[data-screen="prayer"]::before{
   content:"";position:absolute;inset:-10px -18px auto -18px;height:420px;pointer-events:none;z-index:0;
   background-image:
@@ -552,6 +552,7 @@ select{
 .panes::-webkit-scrollbar{display:none}
 .pane{
   flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;direction:rtl;
+  padding-inline:18px;
   scrollbar-width:none;-ms-overflow-style:none;
   padding-bottom:calc(var(--tabbar-h) + 28px);
 }
