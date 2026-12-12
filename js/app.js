@@ -327,32 +327,50 @@ function stopAdhanPreview() {
   paintAdhanPreview(false);
 }
 
-function stopAllAdhanPreviews() {
-  stopAdhanPreview();
-  if (typeof window.AthanNative?.stopPreview === 'function') window.AthanNative.stopPreview();
+const PREVIEW_KEY = 'athan.preview.on';
+let previewWanted = false;
+try { previewWanted = localStorage.getItem(PREVIEW_KEY) === '1'; } catch {}
+function rememberPreview(on) {
+  previewWanted = on;
+  try { localStorage.setItem(PREVIEW_KEY, on ? '1' : '0'); } catch {}
 }
-
+function restoreAdhanPreview() {
+  if (document.hidden || !document.hasFocus()) return;
+  if (typeof window.AthanNative?.togglePreview === 'function') {
+    window.AthanNative.syncPreview?.();
+  } else if (previewWanted && !adhanPreview) {
+    startWebPreview();
+  }
+}
 function toggleAdhanPreview() {
-  if (adhanPreview) { stopAdhanPreview(); return; }
   if (document.hidden || !document.hasFocus()) return;
   if (typeof window.AthanNative?.togglePreview === 'function') {
     window.AthanNative.togglePreview(voice().id, Math.round(volumeLevel() * 100));
     return;
   }
+  if (previewWanted) { rememberPreview(false); stopAdhanPreview(); return; }
+  rememberPreview(true);
+  startWebPreview();
+}
+function startWebPreview() {
   const preview = applyVolume(new Audio(voice().file));
   adhanPreview = preview;
   paintAdhanPreview(true);
-  const finish = () => { if (adhanPreview === preview) stopAdhanPreview(); };
+  const finish = () => {
+    if (adhanPreview !== preview) return;
+    rememberPreview(false);
+    stopAdhanPreview();
+  };
   preview.addEventListener('ended', finish, { once: true });
   preview.addEventListener('pause', finish, { once: true });
-  const failed = () => {
-    if (adhanPreview !== preview) return;
-    stopAdhanPreview();
-    toast('مقدرناش نشغّل صوت الأذان');
-  };
-  preview.addEventListener('error', failed, { once: true });
+  preview.addEventListener('error', finish, { once: true });
   soloPlay(preview);
-  preview.play().catch(failed);
+  preview.play().catch(err => {
+    if (adhanPreview !== preview) return;
+    if (err.name !== 'NotAllowedError') rememberPreview(false);
+    stopAdhanPreview();
+    if (err.name === 'NotAllowedError') { rememberPreview(false); toast('دوس على السماعة عشان تشغّل الصوت'); }
+  });
 }
 
 function playAdhan(prayer) {
@@ -815,25 +833,24 @@ async function boot() {
   renderPrayer();
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => {
-    stopAllAdhanPreviews();
-    if (!document.hidden) { renderPrayer(); tick(); }
+    if (document.hidden) stopAdhanPreview();
+    else { restoreAdhanPreview(); renderPrayer(); tick(); }
   });
 
   // WebView may retain its document when Android returns to the Activity.
   window.__athanStopPreview = stopAdhanPreview;
   window.__athanNativePreviewState = active => {
-    if (active && (document.hidden || !document.hasFocus())) { stopAllAdhanPreviews(); return; }
-    paintAdhanPreview(active === true);
+    paintAdhanPreview(active === true && !document.hidden);
   };
   const version = $('#athan-version');
   if (version && typeof window.AthanNative?.getAppVersion === 'function') {
     version.textContent = 'أندرويد ' + window.AthanNative.getAppVersion() + ' · ' + version.textContent;
   }
-  for (const event of ['blur', 'focus', 'pagehide', 'pageshow']) {
-    window.addEventListener(event, stopAllAdhanPreviews);
-  }
-  document.addEventListener('freeze', stopAllAdhanPreviews);
-  document.addEventListener('resume', stopAllAdhanPreviews);
+  for (const event of ['blur', 'pagehide']) window.addEventListener(event, stopAdhanPreview);
+  for (const event of ['focus', 'pageshow']) window.addEventListener(event, restoreAdhanPreview);
+  document.addEventListener('freeze', stopAdhanPreview);
+  document.addEventListener('resume', restoreAdhanPreview);
+  restoreAdhanPreview();
   document.addEventListener('pointerdown', e => {
     if (!e.target.closest('#speak-next, #test-adhan')) unlockAudio();
   }, { once: true });
