@@ -89,7 +89,8 @@ function openCategory(id) {
         card.classList.toggle('is-done', left <= 0);
         return;
       }
-      btn.textContent = arNum(Math.max(0, left)) + ' من ' + arNum(it.c);
+      const n = Math.max(0, left);
+      btn.textContent = n > 1 ? arNum(n) + ' مرات' : (n === 1 ? 'مرة' : 'تم');
       btn.classList.toggle('done', left <= 0);
       card.classList.toggle('is-done', left <= 0);
     };
