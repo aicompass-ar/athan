@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المؤذن">
-<link rel="stylesheet" href="./css/fonts.css?v=51">
-<link rel="stylesheet" href="./css/app.css?v=51">
+<link rel="stylesheet" href="./css/fonts.css?v=52">
+<link rel="stylesheet" href="./css/app.css?v=52">
 </head>
 <body>
 <div class="app">
@@ -213,6 +213,14 @@
       <h2>الإعدادات</h2>
 
       <div class="field">
+        <label for="month-calendar">تقويم جدول الشهر</label>
+        <select id="month-calendar">
+          <option value="hijri">هجري</option>
+          <option value="gregorian">ميلادي</option>
+        </select>
+      </div>
+
+      <div class="field">
         <label for="country-select">الدولة</label>
         <select id="country-select"></select>
       </div>
@@ -360,6 +368,6 @@
   }, 4000);
 })();
 </script>
-<script type="module" src="./js/app.js?v=51"></script>
+<script type="module" src="./js/app.js?v=52"></script>
 </body>
 </html>

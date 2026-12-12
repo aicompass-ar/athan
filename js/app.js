@@ -114,10 +114,13 @@ const TCOLS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const THEAD = ['اليوم', 'الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
 
 /* جدول مواقيت لأي مجموعة أيام — نفس الجدول بيستخدم للأسبوع والشهر */
-function tableHTML(days, hijriFirst = false) {
+const monthGregorianFmt = new Intl.DateTimeFormat('ar-EG-u-ca-gregory-nu-latn', { month: 'long', year: 'numeric' });
+
+function tableHTML(days, calendar) {
+  const hijriFirst = calendar === 'hijri';
   const now = shiftedNow();
   const wd = new Intl.DateTimeFormat('ar-EG', { weekday: 'short' });
-  let html = '<thead><tr>' + THEAD.map((h, i) => `<th scope="col">${hijriFirst && !i ? 'اليوم الهجري' : h}</th>`).join('') + '</tr></thead><tbody>';
+  let html = '<thead><tr>' + THEAD.map((h, i) => `<th scope="col">${!i && calendar ? (hijriFirst ? 'اليوم الهجري' : 'اليوم الميلادي') : h}</th>`).join('') + '</tr></thead><tbody>';
   days.forEach(day => {
     const t = applyOffsets(computeTimes({ y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate() },
       settings.lat, settings.lng, settings), settings.offsets);
@@ -145,9 +148,17 @@ function renderMonth() {
   const t = $('#month-table');
   if (!t) return;
   const now = shiftedNow();
+  const title = $('#month-title');
+  if (settings.monthCalendar === 'gregorian') {
+    const y = now.getFullYear(), m = now.getMonth();
+    const total = new Date(y, m + 1, 0).getDate();
+    const days = Array.from({ length: total }, (_, i) => new Date(y, m, i + 1, 12));
+    if (title) title.textContent = 'مواقيت ' + monthGregorianFmt.format(now);
+    t.innerHTML = tableHTML(days, 'gregorian');
+    return;
+  }
   const { day, month, year } = hijriParts(now);
   const dayAt = delta => new Date(now.getFullYear(), now.getMonth(), now.getDate() + delta, 12);
-  const title = $('#month-title');
   if (title) title.textContent = `مواقيت ${month} ${year} هـ`;
   const days = [];
   for (let i = 1 - day; i < 31; i++) {
@@ -155,7 +166,7 @@ function renderMonth() {
     if (h.month !== month || h.year !== year) break;
     days.push(date);
   }
-  t.innerHTML = tableHTML(days, true);
+  t.innerHTML = tableHTML(days, 'hijri');
 }
 
 let tableDay;
@@ -375,6 +386,8 @@ function fillSettings() {
     o.value = v.id; o.textContent = v.name;
     vSel.appendChild(o);
   });
+  const monthCal = $('#month-calendar');
+  if (monthCal) monthCal.value = settings.monthCalendar;
   fillOffsets();
   paintVolume();
 }
@@ -559,6 +572,12 @@ function resetOffsets() {
 
 function wireSettings() {
   wireVolume();
+  $('#month-calendar')?.addEventListener('change', e => {
+    set('monthCalendar', e.target.value === 'gregorian' ? 'gregorian' : 'hijri');
+    renderMonth();
+    const pane = $('#month-table')?.closest('.pane');
+    if (pane) pane.scrollTop = 0;
+  });
   $('#open-settings').addEventListener('click', () => openSheet('sheet-settings'));
   $$('[data-close]').forEach(b => b.addEventListener('click', () => {
     closeSheet('sheet-settings'); closeSheet('sheet-reciters');
