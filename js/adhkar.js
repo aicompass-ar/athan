@@ -18,6 +18,7 @@ function saveCounts() { try { localStorage.setItem(CKEY, JSON.stringify(counts))
 let audio = null;
 let queue = [];
 let qIndex = -1;
+let repeatLeft = 0;   // فاضل كام مرة من الذكر الحالي
 
 export async function initAdhkar() {
   data = await loadJSON('./data/adhkar.json');
@@ -67,7 +68,7 @@ function openCategory(id) {
       <div class="dhikr-foot">
         <button class="count-btn" type="button" aria-label="عدّاد">${it.c > 1 ? '٠ / ' + arNum(it.c) : 'مرة'}</button>
         <span class="dhikr-spacer"></span>
-        ${it.a ? '<button class="dhikr-audio" type="button" aria-label="سماع الذكر"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 4V6L7 10H4Z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>' : ''}
+        ${it.a ? '<span class="rep-badge" hidden></span><button class="dhikr-audio" type="button" aria-label="سماع الذكر"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 4V6L7 10H4Z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>' : ''}
       </div>`;
     const btn = card.querySelector('.count-btn');
     const ckey = cat.id + ':' + i;
@@ -118,10 +119,34 @@ function showScreen(name) {
 function ensureAudio() {
   if (!audio) {
     audio = new Audio();
-    audio.addEventListener('ended', nextInQueue);
+    audio.addEventListener('ended', onTrackEnded);
     audio.addEventListener('error', () => { toast('مقدرناش نشغّل التسجيل'); nextInQueue(); });
   }
   return audio;
+}
+
+/* كل ذكر بيتكرر بعدد مرّاته (حقل c) قبل ما ننتقل لللي بعده */
+function onTrackEnded() {
+  repeatLeft--;
+  if (repeatLeft > 0) {
+    try { audio.currentTime = 0; } catch {}
+    paintRepeat();
+    audio.play().catch(() => {});
+    return;
+  }
+  nextInQueue();
+}
+
+function paintRepeat() {
+  const card = document.querySelector('.dhikr.is-playing');
+  if (!card) return;
+  const badge = card.querySelector('.rep-badge');
+  if (!badge) return;
+  const it = open && queue[qIndex] != null ? open.items[queue[qIndex]] : null;
+  if (!it || (it.c || 1) <= 1) { badge.hidden = true; return; }
+  const done = Math.max(0, (it.c || 1) - repeatLeft);
+  badge.hidden = false;
+  badge.textContent = `${done} / ${it.c}`;
 }
 
 function playSingle(i) {
@@ -148,13 +173,21 @@ function nextInQueue() {
   document.querySelectorAll('.dhikr').forEach(c => c.classList.remove('is-playing'));
   const card = document.querySelector(`.dhikr[data-i="${i}"]`);
   if (card) { card.classList.add('is-playing'); card.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  repeatLeft = Math.max(1, Number(it.c) || 1);
+  paintRepeat();
   audio.src = it.a;
   audio.play().catch(() => toast('محتاج نت عشان تسمع'));
 }
 
 function stopAudio() {
+  repeatLeft = 0;
+  queue = []; qIndex = -1;
   if (audio) { audio.pause(); audio.removeAttribute('src'); }
-  document.querySelectorAll('.dhikr').forEach(c => c.classList.remove('is-playing'));
+  document.querySelectorAll('.dhikr').forEach(c => {
+    c.classList.remove('is-playing');
+    const b = c.querySelector('.rep-badge');
+    if (b) b.hidden = true;
+  });
 }
 
 function arNum(n) { return String(n); }
