@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المؤذن">
-<link rel="stylesheet" href="./css/fonts.css?v=64">
-<link rel="stylesheet" href="./css/app.css?v=64">
+<link rel="stylesheet" href="./css/fonts.css?v=65">
+<link rel="stylesheet" href="./css/app.css?v=65">
 </head>
 <body>
 <div class="app">
@@ -118,8 +118,19 @@
       <header class="topbar">
         <div class="brand"><h1>الأذكار</h1></div>
       </header>
-      <p class="cache-line" id="adhkar-cache" hidden></p>
-      <div class="adhkar-grid" id="adhkar-grid"></div>
+      <div class="adhkar-modes" role="group" aria-label="طريقة استخدام الأذكار">
+        <button id="adhkar-mode-read" type="button" aria-pressed="true" aria-controls="adhkar-read">للقراءة</button>
+        <button id="adhkar-mode-listen" type="button" aria-pressed="false" aria-controls="adhkar-audio-panel">للاستماع</button>
+      </div>
+      <div id="adhkar-read">
+        <div class="adhkar-grid" id="adhkar-grid"></div>
+      </div>
+      <div id="adhkar-audio-panel" hidden>
+        <div class="adhkar-audio-status">
+          <h2>الأذكار المسموعة</h2>
+          <p>التسجيلات مش متاحة دلوقتي. قسم القراءة والعدّاد شغّالين عادي.</p>
+        </div>
+      </div>
     </section>
 
     <!-- ============ تفاصيل أذكار ============ -->
@@ -129,9 +140,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="brand"><h1 id="adhkar-title">—</h1></div>
-        <button class="icon-btn" id="adhkar-listen" aria-label="سماع">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 4V6L7 10H4Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </button>
+
       </header>
       <div class="sub-row">
         <p class="sub-line" id="adhkar-sub">—</p>
@@ -211,7 +220,7 @@
     <div class="sheet-body" role="dialog" aria-label="الإعدادات">
       <div class="sheet-handle"></div>
       <h2>الإعدادات</h2>
-      <p class="field-hint" id="athan-version">واجهة 64</p>
+      <p class="field-hint" id="athan-version">واجهة 65</p>
 
       <div class="field">
         <label for="month-calendar">تقويم جدول الشهر</label>
@@ -344,7 +353,7 @@
 <script>
 (function () {
   if (!('serviceWorker' in navigator)) return;
-  var build = 'athan-shell-v64';
+  var build = 'athan-shell-v65';
   var refreshing = false;
   function checkController() {
     var worker = navigator.serviceWorker.controller;
@@ -376,6 +385,6 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) update(); });
 })();
 </script>
-<script type="module" src="./js/app.js?v=64"></script>
+<script type="module" src="./js/app.js?v=65"></script>
 </body>
 </html>

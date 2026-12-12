@@ -59,6 +59,7 @@ body.has-player #screens{padding-bottom:calc(var(--tabbar-h) + var(--safe-b) + 1
   position:sticky;top:0;z-index:6;
   background:linear-gradient(180deg,var(--night-800) 62%,rgba(10,33,24,0));
 }
+[data-screen="adhkar-detail"] .topbar{background:var(--night-800);box-shadow:0 4px 8px var(--night-800)}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
 .brand h1{font-size:21px;font-weight:800;margin:0;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand-mark{width:26px;height:26px;color:var(--sand);flex:none}
@@ -188,6 +189,12 @@ body.has-player #screens{padding-bottom:calc(var(--tabbar-h) + var(--safe-b) + 1
 .surah-list .dl{width:18px;height:18px;color:var(--ok);flex:none}
 
 /* ---------- adhkar ---------- */
+.adhkar-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 16px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--night-700)}
+.adhkar-modes button{min-height:48px;border:0;border-radius:11px;background:transparent;color:var(--ink-dim);font:700 15px var(--font-ui)}
+.adhkar-modes button[aria-pressed="true"]{background:var(--sand);color:var(--night-800)}
+.adhkar-audio-status{padding:20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--night-700)}
+.adhkar-audio-status h2{font-size:18px;margin:0 0 8px}
+.adhkar-audio-status p{margin:0;color:var(--ink-dim);font-size:14px;line-height:1.9}
 .adhkar-grid{display:grid;gap:12px;margin-top:6px}
 .adhkar-card{
   display:flex;align-items:center;gap:14px;text-align:right;width:100%;
