@@ -18,6 +18,8 @@ let lastSave = 0;
 let switching = false;      // بنبدّل سورة: ممنوع نبلّغ النظام إن ده "وقف"
 let prefetch = { n: 0, src: null, reciter: '' };
 let handoffArmed = false;   // بدأنا تسليم السورة قبل ما تخلص
+let rare = [];              // التلاوات النادرة
+let rareIndex = -1;         // -1 يعني مش بنشغّل تلاوة نادرة
 let silence = {};           // مدة السكوت في آخر كل سورة، بالثانية (data/surah-silence.json)
 const MAX_LEAD = 1.2;       // أقصى تقديم للتسليم
 const MIN_SILENCE = 0.35;   // لو السكوت أقل من كده، منقدّمش خالص
@@ -42,10 +44,12 @@ function saveDownloaded() {
 export async function initQuran() {
   [surahs, reciters] = await Promise.all([loadJSON('./data/surahs.json'), loadJSON('./data/reciters.json')]);
   try { silence = await loadJSON('./data/surah-silence.json'); } catch { silence = {}; }
+  try { rare = await loadJSON('./data/rare.json'); } catch { rare = []; }
   loadDownloaded();
   try { resume = JSON.parse(localStorage.getItem(RKEY) || 'null'); } catch { resume = null; }
   setupMediaSession();
   renderReciters();
+  renderRare();
   renderSurahs('');
   $('#reciter-name').textContent = reciter().short;
   $('#surah-search').addEventListener('input', e => renderSurahs(e.target.value));
@@ -112,6 +116,74 @@ function renderReciters() {
   });
 }
 
+function fmtDur(sec) {
+  const m = Math.floor((sec || 0) / 60), r = Math.round((sec || 0) % 60);
+  return `${m}:${String(r).padStart(2, '0')}`;
+}
+
+function renderRare() {
+  const box = $('#rare-strip');
+  if (!box || !rare.length) return;
+  $('#rare-block').hidden = false;
+  box.innerHTML = '';
+  rare.forEach((e, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rare-card' + (i === rareIndex ? ' is-on' : '');
+    b.innerHTML = `
+      <span class="rc-reciter">${e.reciter}</span>
+      <span class="rc-label">${e.label}</span>
+      <span class="rc-meta">${fmtDur(e.dur)} · تلاوة</span>`;
+    b.addEventListener('click', () => playRare(i));
+    box.appendChild(b);
+  });
+}
+
+async function playRare(i) {
+  const e = rare[i];
+  if (!e) return;
+  ensureAudio();
+  rareIndex = i;
+  switching = true;
+  handoffArmed = true;                 // مفيش تسليم مبكر للتلاوات النادرة
+  currentSurah = null;
+  $('#player').hidden = false;
+  document.body.classList.add('has-player');
+  $('#player-surah').textContent = e.label;
+  $('#player-reciter').textContent = e.reciter;
+  $('#player-toggle').disabled = true;
+  updateMetadataRare(e);
+  try {
+    audio.src = e.url;
+    audio.loop = repeatOne;
+    await audio.play();
+    paintPlaying(true);
+    setPlaybackState('playing');
+  } catch {
+    toast('محتاج نت عشان تشغّل التلاوة');
+  } finally {
+    switching = false;
+    $('#player-toggle').disabled = false;
+  }
+  renderRare();
+  paintProgress();
+}
+
+function updateMetadataRare(e) {
+  try {
+    if (!('mediaSession' in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: e.label,
+      artist: e.reciter,
+      album: 'تلاوات نادرة',
+      artwork: [
+        { src: './icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: './icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+      ],
+    });
+  } catch {}
+}
+
 function renderSurahs(q) {
   const list = $('#surah-list');
   const needle = (q || '').trim();
@@ -167,7 +239,8 @@ function makeEl() {
     if (el !== audio) return;
     switching = false;
     setPlaybackState('playing');
-    updateMetadata();
+    if (rareIndex >= 0) updateMetadataRare(rare[rareIndex]);
+    else updateMetadata();
     syncPositionState();
   });
   el.addEventListener('pause', () => {
@@ -192,6 +265,7 @@ function nextN(n) { return n >= 114 ? 1 : n + 1; }
 
 /* بنجهّز السورة الجاية على العنصر الفاضي أول ما الحالية تبدأ */
 async function prefetchNext(n) {
+  if (rareIndex >= 0) return;
   if (!idleAudio || !surahByN(n)) return;
   const r = reciter().id;
   try {
@@ -261,6 +335,7 @@ function leadFor(n) {
 }
 
 function checkHandoff() {
+  if (rareIndex >= 0) return;
   if (switching || handoffArmed || repeatOne || !currentSurah || !audio) return;
   const lead = leadFor(currentSurah.n);
   if (lead <= 0) return;                 // مفيش سكوت: منسلّمش بدري
@@ -326,6 +401,11 @@ function updateMetadata() {
 
 function onEnded() {
   if (repeatOne) { audio.currentTime = 0; audio.play(); return; }
+  if (rareIndex >= 0) {
+    if (rareIndex + 1 < rare.length) playRare(rareIndex + 1);
+    else { paintPlaying(false); setPlaybackState('paused'); }
+    return;
+  }
   handoffArmed = true;    // منع أي محاولة تانية من timeupdate
   handoff();              // احتياطي لو التسليم قبل النهاية فاته
 }
@@ -335,6 +415,8 @@ export async function playSurah(n, keepPlaying = false) {
   if (!s) return;
   ensureAudio();
 
+  rareIndex = -1;
+  renderRare();
   const sameSurah = currentSurah && currentSurah.n === s.n;
   if (!sameSurah) {
     pendingSeek = (resume && resume.surah === s.n && resume.time > 5) ? resume.time : 0;
@@ -376,7 +458,7 @@ function markActiveRow() {
 }
 
 function togglePlay() {
-  if (!audio || !currentSurah) return;
+  if (!audio || (!currentSurah && rareIndex < 0)) return;
   if (audio.paused) { soloPlay(audio); audio.play(); paintPlaying(true); }
   else { audio.pause(); paintPlaying(false); }
 }
@@ -387,6 +469,11 @@ function paintPlaying(playing) {
 }
 
 function step(dir) {
+  if (rareIndex >= 0) {
+    const j = rareIndex + dir;
+    if (j >= 0 && j < rare.length) playRare(j);
+    return;
+  }
   if (!currentSurah) return;
   let n = currentSurah.n + dir;
   if (n > 114) n = 1;
@@ -447,6 +534,8 @@ async function downloadCurrent() {
 }
 
 function closePlayer() {
+  rareIndex = -1;
+  renderRare();
   if (audio) { audio.pause(); audio.removeAttribute('src'); }
   $('#player').hidden = true;
   document.body.classList.remove('has-player');

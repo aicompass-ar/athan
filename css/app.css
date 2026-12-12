@@ -393,3 +393,22 @@ select{
   content:"";position:absolute;bottom:0;right:0;height:2px;width:var(--p,0%);
   background:var(--sand);transition:width .3s;
 }
+
+
+/* ---------- تلاوات نادرة ومميزة ---------- */
+.rare-block{padding:0 0 6px}
+.rare-head{display:flex;align-items:baseline;gap:8px;padding:2px 16px 8px}
+.rare-head h2{font-size:16px;font-weight:800;margin:0}
+.rare-sub{font-size:12px;color:var(--ink-faint)}
+.rare-strip{display:flex;gap:10px;overflow-x:auto;padding:0 16px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.rare-strip::-webkit-scrollbar{display:none}
+.rare-card{
+  flex:0 0 auto;width:212px;min-height:96px;scroll-snap-align:start;text-align:right;
+  background:linear-gradient(180deg,rgba(235,203,146,.10),rgba(235,203,146,.04));
+  border:1px solid rgba(235,203,146,.22);border-radius:16px;padding:12px;color:inherit;
+  display:flex;flex-direction:column;gap:6px;justify-content:space-between;
+}
+.rare-card.is-on{border-color:var(--sand);background:rgba(235,203,146,.16)}
+.rare-card .rc-reciter{font-size:12px;color:var(--sand);font-weight:700}
+.rare-card .rc-label{font-size:14px;font-weight:700;line-height:1.45}
+.rare-card .rc-meta{font-size:12px;color:var(--ink-faint);font-variant-numeric:tabular-nums}

@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/app.css?v=19">
+<link rel="stylesheet" href="./css/app.css?v=20">
 </head>
 <body>
 <div class="app">
@@ -79,6 +79,13 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <input id="surah-search" type="search" inputmode="search" placeholder="ابحث عن سورة" autocomplete="off">
       </div>
+      <section class="rare-block" id="rare-block" hidden>
+        <div class="rare-head">
+          <h2>تلاوات نادرة ومميزة</h2>
+          <span class="rare-sub">تسجيلات إذاعية وختمات قديمة</span>
+        </div>
+        <div class="rare-strip" id="rare-strip"></div>
+      </section>
       <ul class="surah-list" id="surah-list"></ul>
     </section>
 
@@ -227,6 +234,6 @@
   </div>
 
 </div>
-<script type="module" src="./js/app.js?v=19"></script>
+<script type="module" src="./js/app.js?v=20"></script>
 </body>
 </html>
