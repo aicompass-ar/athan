@@ -204,6 +204,7 @@ async function prefetchNext(n) {
 /* بنبدأ السورة الجاية والعنصر الحالي لسه شغّال، وبعدين نوقف القديم */
 function handoff() {
   if (!currentSurah || !audio || !idleAudio) return;
+  if (switching) return;                 // تسليم جاري بالفعل — ما نقدّمش سورتين ورا بعض
   const n = nextN(currentSurah.n);
   const s = surahByN(n);
   if (!s) return;
@@ -214,6 +215,7 @@ function handoff() {
   const r = reciter().id;
   const ready = (prefetch.n === n && prefetch.reciter === r) ? prefetch.src : null;
 
+  const oldSurah = currentSurah;
   currentSurah = s;
   updateMetadata();                       // الميتاداتا قبل ما الصوت الجديد يبدأ
   $('#player').hidden = false;
@@ -223,8 +225,14 @@ function handoff() {
 
   next.loop = false;
   if (!next.src || (ready && next.src !== ready)) next.src = ready || surahUrl(n);
+  const prevSurah = oldSurah;
   const p = next.play();
-  if (p && p.catch) p.catch(() => { switching = false; paintPlaying(false); });
+  if (p && p.catch) p.catch(() => {
+    switching = false;
+    paintPlaying(false);
+    currentSurah = prevSurah;            // ما نسيبش اسم السورة الجديدة لو صوتها ما اشتغلش
+    updateMetadata();
+  });
 
   // بنبدّل الأدوار أول ما الجديد يبقى شغّال فعلاً، مش بعد وقت ثابت
   const finish = () => {
@@ -318,7 +326,8 @@ function updateMetadata() {
 
 function onEnded() {
   if (repeatOne) { audio.currentTime = 0; audio.play(); return; }
-  handoff();          // احتياطي لو التسليم قبل النهاية فاته
+  handoffArmed = true;    // منع أي محاولة تانية من timeupdate
+  handoff();              // احتياطي لو التسليم قبل النهاية فاته
 }
 
 export async function playSurah(n, keepPlaying = false) {
