@@ -798,6 +798,20 @@ function inNativeApp() {
   return !!(window.AthanNative && typeof window.AthanNative.schedule === 'function');
 }
 
+function paintNativeHints() {
+  if (typeof window.AthanNative?.playScheduledFallback === 'function') {
+    $('#volume-label').textContent = 'مستوى صوت تجربة الأذان';
+    $('#adhan-volume-hint').textContent = 'الأذان في ميعاده بيتبع مستوى صوت الرنين. في الصامت أو الاهتزاز مش هيطلع صوت.';
+  } else if (inNativeApp()) {
+    $('#adhan-volume-hint').textContent = 'بيتحكم في الأذان نفسه وفي «جرّب الأذان». حدّث التطبيق لو عايز الأذان في ميعاده يتبع صوت الرنين.';
+  }
+  const version = $('#athan-version');
+  if (version && typeof window.AthanNative?.getAppVersion === 'function' && !version.dataset.native) {
+    version.dataset.native = '1';
+    version.textContent = 'أندرويد ' + window.AthanNative.getAppVersion() + ' · ' + version.textContent;
+  }
+}
+
 function showInstallCard() {
   if (inNativeApp()) return;                  // جوّه تطبيق أندرويد مفيش داعي نثبت حاجة
   if (document.getElementById('install-card')) return;
@@ -842,19 +856,27 @@ async function boot() {
 
   // WebView may retain its document when Android returns to the Activity.
   window.__athanStopPreview = suspendWebPreview;
+  // The Android app calls this after it attaches its channel, so the first sync is not missed.
+  // The app confirms it received a command; show it so a broken link is visible.
+  window.__athanNativeLinked = () => {
+    try {
+      const v = $('#athan-version');
+      if (v && !v.dataset.linked) { v.dataset.linked = '1'; v.textContent += ' ✓'; }
+    } catch {}
+  };
+  window.__athanNativeReady = () => {
+    try {
+      document.getElementById('install-card')?.remove();
+      paintNativeHints();
+      pushVolumeToNative();
+      syncScheduledAdhanSwitch();
+      renderPrayer();
+    } catch {}
+  };
   window.__athanNativePreviewState = active => {
     paintAdhanPreview(active === true);
   };
-  if (typeof window.AthanNative?.playScheduledFallback === 'function') {
-    $('#volume-label').textContent = 'مستوى صوت تجربة الأذان';
-    $('#adhan-volume-hint').textContent = 'الأذان في ميعاده بيتبع مستوى صوت الرنين. في الصامت أو الاهتزاز مش هيطلع صوت.';
-  } else if (inNativeApp()) {
-    $('#adhan-volume-hint').textContent = 'بيتحكم في الأذان نفسه وفي «جرّب الأذان». حدّث التطبيق لو عايز الأذان في ميعاده يتبع صوت الرنين.';
-  }
-  const version = $('#athan-version');
-  if (version && typeof window.AthanNative?.getAppVersion === 'function') {
-    version.textContent = 'أندرويد ' + window.AthanNative.getAppVersion() + ' · ' + version.textContent;
-  }
+  paintNativeHints();
   for (const event of ['blur', 'pagehide']) window.addEventListener(event, suspendWebPreview);
   document.addEventListener('freeze', suspendWebPreview);
   if (!inNativeApp()) {
