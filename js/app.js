@@ -834,17 +834,32 @@ function showUpdateCard(info) {
   card.className = 'note-card';
   card.style.borderStyle = 'solid';
   card.innerHTML = '<strong>فيه نسخة جديدة من التطبيق</strong><p>نزّلها عشان المواقيت والأذان يفضلوا مظبوطين.</p>';
+  let url = info.url || './athan.apk';
+  try { url = new URL(url, location.href).href; } catch {}
+  // Builds before 2.9 cannot hand a link to the browser, so give them the link itself.
+  const canOpen = typeof window.AthanNative?.openExternal === 'function';
   const btn = document.createElement('button');
   btn.className = 'primary-btn';
   btn.style.marginTop = '10px';
-  btn.textContent = 'نزّل التحديث';
-  btn.addEventListener('click', () => {
-    let url = info.url || './athan.apk';
-    try { url = new URL(url, location.href).href; } catch {}
-    if (window.AthanNative?.openExternal) { window.AthanNative.openExternal(url); return; }
-    window.open(url, '_blank', 'noopener');
-  });
+  btn.textContent = canOpen ? 'نزّل التحديث' : 'انسخ لينك التحديث';
   card.appendChild(btn);
+  if (!canOpen) {
+    // The link is always visible here, so a refused clipboard still leaves him a way through.
+    const box = document.createElement('p');
+    box.dir = 'ltr';
+    box.style.cssText = 'user-select:all;word-break:break-all;font-size:12px;margin:8px 0 0';
+    box.textContent = url;
+    card.appendChild(box);
+  }
+  btn.addEventListener('click', async () => {
+    if (canOpen) { window.AthanNative.openExternal(url); return; }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast('اللينك اتنسخ — الصقه في المتصفح ونزّل التحديث');
+    } catch {
+      toast('دوس مطوّل على اللينك تحت وانسخه، والصقه في المتصفح');
+    }
+  });
   const list = document.getElementById('times-list');
   if (list) list.insertAdjacentElement('afterend', card);
 }
