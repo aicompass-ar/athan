@@ -115,12 +115,18 @@ function tick() {
 
 /* ---------------- الأذان ---------------- */
 let adhanAudio = null;
-let fired = new Set(JSON.parse(sessionStorage.getItem('athan.fired') || '[]'));
+let fired = new Set(JSON.parse(localStorage.getItem('athan.fired') || '[]'));
 
 function markFired(id) {
   fired.add(id);
-  try { sessionStorage.setItem('athan.fired', JSON.stringify([...fired])); } catch {}
+  const list = [...fired].slice(-40);          // مش بنكبّر التخزين
+  fired = new Set(list);
+  try { localStorage.setItem('athan.fired', JSON.stringify(list)); } catch {}
 }
+
+/* لو التطبيق رجع يشتغل بعد وقت الصلاة (أندرويد بيوقّف الصفحة وهي مقفولة)،
+   بندوّر على الصلاة اللي فاتت في آخر ٢٠ دقيقة ونشغّل الأذان بدل ما يضيع */
+const CATCHUP_MS = 20 * 60000;
 
 function voice() { return VOICES.find(v => v.id === settings.voice) || VOICES[0]; }
 
@@ -132,7 +138,7 @@ function checkAdhan(times, now) {
     if (!at) continue;
     const diff = now.getTime() - at.getTime();
     const id = p.key + '@' + at.toISOString().slice(0, 10);
-    if (diff >= 0 && diff < 180000 && !fired.has(id)) {
+    if (diff >= 0 && diff < CATCHUP_MS && !fired.has(id)) {
       markFired(id);
       playAdhan(p);
     }
@@ -318,7 +324,9 @@ async function boot() {
   wireNav();
   renderPrayer();
   setInterval(tick, 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderPrayer(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { renderPrayer(); tick(); }
+  });
 
   document.addEventListener('pointerdown', unlockAudio, { once: true });
 
