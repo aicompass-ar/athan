@@ -308,6 +308,44 @@ function checkAdhan(times, now) {
   }
 }
 
+let adhanPreview = null;
+
+function paintAdhanPreview(active) {
+  $('#speak-next')?.setAttribute('aria-pressed', String(active));
+  const test = $('#test-adhan');
+  if (test) test.textContent = active ? 'وقّف تجربة الأذان' : 'جرّب الأذان';
+}
+
+function stopAdhanPreview() {
+  const preview = adhanPreview;
+  adhanPreview = null;
+  if (preview) {
+    preview.pause();
+    preview.removeAttribute('src');
+    preview.load();
+  }
+  paintAdhanPreview(false);
+}
+
+function toggleAdhanPreview() {
+  if (adhanPreview) { stopAdhanPreview(); return; }
+  if (document.hidden) return;
+  const preview = applyVolume(new Audio(voice().file));
+  adhanPreview = preview;
+  paintAdhanPreview(true);
+  const finish = () => { if (adhanPreview === preview) stopAdhanPreview(); };
+  preview.addEventListener('ended', finish, { once: true });
+  preview.addEventListener('pause', finish, { once: true });
+  const failed = () => {
+    if (adhanPreview !== preview) return;
+    stopAdhanPreview();
+    toast('مقدرناش نشغّل صوت الأذان');
+  };
+  preview.addEventListener('error', failed, { once: true });
+  soloPlay(preview);
+  preview.play().catch(failed);
+}
+
 function playAdhan(prayer) {
   if (!adhanAudio) {
     adhanAudio = new Audio();
@@ -599,7 +637,7 @@ function wireSettings() {
     closeSheet('sheet-settings'); closeSheet('sheet-reciters');
   }));
   const speak = $('#speak-next');
-  if (speak) speak.addEventListener('click', () => { $('#test-adhan').click(); });
+  if (speak) speak.addEventListener('click', toggleAdhanPreview);
   $('#method-select').addEventListener('change', e => { set('method', e.target.value); renderPrayer(); toast('تم تغيير طريقة الحساب'); });
   $('#voice-select').addEventListener('change', e => {
     set('voice', e.target.value);
@@ -670,14 +708,7 @@ function wireSettings() {
     set('notify', next);
     $('#toggle-notify').setAttribute('aria-checked', String(!!next));
   });
-  $('#test-adhan').addEventListener('click', () => {
-    if (!adhanAudio) adhanAudio = new Audio();
-    applyVolume(adhanAudio);
-    soloPlay(adhanAudio);
-    adhanAudio.src = voice().file;
-    adhanAudio.play().catch(() => toast('محتاج نت أول مرة عشان تحمّل الأذان'));
-    notify('تجربة الأذان', 'كده هيشتغل مع كل صلاة إن شاء الله');
-  });
+  $('#test-adhan').addEventListener('click', toggleAdhanPreview);
   $('#use-location').addEventListener('click', useMyLocation);
 }
 
@@ -775,10 +806,14 @@ async function boot() {
   renderPrayer();
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) { renderPrayer(); tick(); }
+    if (document.hidden) stopAdhanPreview();
+    else { renderPrayer(); tick(); }
   });
 
-  document.addEventListener('pointerdown', unlockAudio, { once: true });
+  window.addEventListener('pagehide', stopAdhanPreview);
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('#speak-next, #test-adhan')) unlockAudio();
+  }, { once: true });
 
   try { renderTables(); } catch (e) { console.warn('tables', e); }
   initPanes();
@@ -797,6 +832,7 @@ async function boot() {
 document.addEventListener('setting', e => {
   if (e.detail.key === 'adhanVolume') {
     applyVolume(adhanAudio);
+    applyVolume(adhanPreview);
     pushVolumeToNative();
     const el = $('#vol-val');
     if (el) el.textContent = Math.round(volumeLevel() * 100) + '%';

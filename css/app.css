@@ -614,3 +614,6 @@ select{
   background:transparent;color:var(--ink-dim);font:700 12px var(--font-ui);direction:ltr;
 }
 .skip-btn:active{background:rgba(255,255,255,.08);color:var(--sand)}
+#speak-next .speaker-waves, #speak-next[aria-pressed="true"] .speaker-off{display:none}
+#speak-next[aria-pressed="true"] .speaker-waves{display:inline}
+#speak-next[aria-pressed="true"]{background:var(--sand);color:var(--green-ink)}
