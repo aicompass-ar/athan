@@ -329,17 +329,23 @@ function stopAdhanPreview() {
 
 const PREVIEW_KEY = 'athan.preview.on';
 let previewWanted = false;
+let previewRestorePending = true;
 try { previewWanted = localStorage.getItem(PREVIEW_KEY) === '1'; } catch {}
 function rememberPreview(on) {
   previewWanted = on;
   try { localStorage.setItem(PREVIEW_KEY, on ? '1' : '0'); } catch {}
 }
+function suspendWebPreview() {
+  previewRestorePending = true;
+  stopAdhanPreview();
+}
 function restoreAdhanPreview() {
   if (document.hidden || !document.hasFocus()) return;
   if (typeof window.AthanNative?.togglePreview === 'function') {
     window.AthanNative.syncPreview?.();
-  } else if (previewWanted && !adhanPreview) {
-    startWebPreview();
+  } else if (previewRestorePending) {
+    previewRestorePending = false;
+    if (previewWanted && !adhanPreview) startWebPreview();
   }
 }
 function toggleAdhanPreview() {
@@ -358,8 +364,8 @@ function startWebPreview() {
   paintAdhanPreview(true);
   const finish = () => {
     if (adhanPreview !== preview) return;
-    rememberPreview(false);
     stopAdhanPreview();
+    paintAdhanPreview(previewWanted);
   };
   preview.addEventListener('ended', finish, { once: true });
   preview.addEventListener('pause', finish, { once: true });
@@ -367,9 +373,8 @@ function startWebPreview() {
   soloPlay(preview);
   preview.play().catch(err => {
     if (adhanPreview !== preview) return;
-    if (err.name !== 'NotAllowedError') rememberPreview(false);
     stopAdhanPreview();
-    if (err.name === 'NotAllowedError') { rememberPreview(false); toast('دوس على السماعة عشان تشغّل الصوت'); }
+    paintAdhanPreview(previewWanted);
   });
 }
 
@@ -833,7 +838,7 @@ async function boot() {
   renderPrayer();
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopAdhanPreview();
+    if (document.hidden) suspendWebPreview();
     else { restoreAdhanPreview(); renderPrayer(); tick(); }
   });
 
@@ -846,9 +851,9 @@ async function boot() {
   if (version && typeof window.AthanNative?.getAppVersion === 'function') {
     version.textContent = 'أندرويد ' + window.AthanNative.getAppVersion() + ' · ' + version.textContent;
   }
-  for (const event of ['blur', 'pagehide']) window.addEventListener(event, stopAdhanPreview);
+  for (const event of ['blur', 'pagehide']) window.addEventListener(event, suspendWebPreview);
   for (const event of ['focus', 'pageshow']) window.addEventListener(event, restoreAdhanPreview);
-  document.addEventListener('freeze', stopAdhanPreview);
+  document.addEventListener('freeze', suspendWebPreview);
   document.addEventListener('resume', restoreAdhanPreview);
   restoreAdhanPreview();
   document.addEventListener('pointerdown', e => {
