@@ -1,13 +1,11 @@
 /* أذان — service worker: التطبيق يشتغل من غير نت بعد أول فتحة */
-const VERSION = 'athan-v4';
+const VERSION = 'athan-v3';
 const SHELL = [
   './', './index.html', './css/app.css',
   './js/store.js', './js/prayer.js', './js/app.js', './js/quran.js', './js/adhkar.js', './js/places.js',
   './data/surahs.json', './data/reciters.json', './data/adhkar.json', './data/surah-silence.json', './data/rare.json',
   './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
-  './css/fonts.css', './fonts/Cairo-400-arabic.woff2', './fonts/Cairo-400-latin.woff2',
-  './fonts/NotoNaskhArabic-400-arabic.woff2', './fonts/NotoNaskhArabic-400-latin.woff2'
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', e => {
@@ -46,17 +44,16 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // ملفات التطبيق: بنقدّم الموجود على الجهاز فورًا وبنحدّثه في الخلفية
-  // (stale-while-revalidate) — الأول كان «الشبكة الأول»، وده كان بيخلي كل فتحة تستنى النت
+  // ملفات التطبيق: الشبكة الأول (عشان أي تحديث يوصل لوحده)، والكاش لو مفيش نت
   e.respondWith((async () => {
-    const cache = await caches.open(VERSION);
-    const cached = await cache.match(req, { ignoreSearch: true });
-    const network = fetch(req, { cache: 'no-cache' })
-      .then(res => { if (res && res.ok) cache.put(req, res.clone()).catch(() => {}); return res; })
-      .catch(() => null);
-    if (cached) { e.waitUntil(network); return cached; }
-    const res = await network;
-    if (res) return res;
-    throw new Error('offline');
+    try {
+      const res = await fetch(req, { cache: 'no-cache' });
+      if (res.ok) { const c = await caches.open(VERSION); c.put(req, res.clone()).catch(() => {}); }
+      return res;
+    } catch (err) {
+      const cached = await caches.match(req, { ignoreSearch: true });
+      if (cached) return cached;
+      throw err;
+    }
   })());
 });

@@ -11,7 +11,7 @@ const ICONS = {
 
 const CKEY = 'athan.adhkar.v1';
 const ACACHE = 'athan-adhkar-v1';   // كل تسجيلات الأذكار محفوظة على الجهاز
-let cacheState = { done: 0, total: 0, running: false, ready: false };
+let cacheState = { done: 0, total: 0, running: false };
 let data = [];
 let open = null;
 let counts = {};
@@ -28,25 +28,11 @@ export async function initAdhkar() {
   $('#adhkar-back').addEventListener('click', back);
   $('#adhkar-listen').addEventListener('click', toggleListen);
   $('#adhkar-reset').addEventListener('click', resetCounts);
-  // مفيش تنزيل في الخلفية عند الفتح: ٣٤ ميجا صوت كانوا بيزاحموا تحميل الصفحة على نت الموبايل.
-  // التنزيل بقى بس على واي فاي وبعد ما الأذكار تتفتح، أو بزرار صريح من المستخدم.
-  const dl = $('#adhkar-download');
-  if (dl) dl.addEventListener('click', () => { dl.hidden = true; prefetchAll(true); });
-  cacheState.ready = true;
-  try {
-    const cache = await caches.open(ACACHE);
-    const keys = await cache.keys();
-    cacheState.total = audioPaths().length;
-    cacheState.done = keys.length;
-  } catch {}
-  paintCache();
-}
-
-function onWifi() {
-  const c = navigator.connection || {};
-  if (c.saveData) return false;
-  if (c.type) return c.type === 'wifi' || c.type === 'ethernet';
-  return true;   // النوع مش معروف (ديسكتوب/الـAPK) — بنسمح بالتنزيل بعد فتح الأذكار
+  // بننزّل الأصوات في الخلفية بعد ما التطبيق يبقى جاهز — بس لو الأذكار اتفتحت قبل كده،
+  // عشان ما نستهلكش نت حد مش بيستخدم الأذكار
+  let seen = false;
+  try { seen = localStorage.getItem('athan.adhkar.seen') === '1'; } catch {}
+  if (seen) setTimeout(prefetchAll, 6000);
 }
 
 function renderGrid() {
@@ -75,7 +61,7 @@ function openCategory(id) {
   open = cat;
   stopAudio();
   try { localStorage.setItem('athan.adhkar.seen', '1'); } catch {}
-  if (onWifi()) setTimeout(() => prefetchAll(false), 800);
+  setTimeout(prefetchAll, 800);
   $('#adhkar-title').textContent = cat.title;
   $('#adhkar-sub').textContent = cat.sub + ' · ' + cat.items.length + ' ذكر';
   $('#adhkar-reset').hidden = false;
@@ -140,30 +126,20 @@ function audioPaths() {
 function paintCache() {
   const el = $('#adhkar-cache');
   if (!el) return;
-  const dl = $('#adhkar-download');
-  const total = cacheState.total, done = cacheState.done;
-  if (!total) { el.hidden = true; if (dl && cacheState.ready) dl.hidden = false; return; }
-  if (done >= total) {
-    if (dl) dl.hidden = true;
-    el.hidden = false;
+  if (!cacheState.total) { el.hidden = true; return; }
+  const pct = Math.round((cacheState.done / cacheState.total) * 100);
+  el.hidden = false;
+  if (cacheState.done >= cacheState.total) {
     el.textContent = 'كل الأصوات متاحة بدون نت ✓';
     setTimeout(() => { el.hidden = true; }, 4000);
-    return;
+  } else {
+    el.textContent = `بننزّل الأصوات للاستماع بدون نت · ${cacheState.done}/${cacheState.total}`;
   }
-  if (!cacheState.running) {          // مش بننزّل دلوقتي: بنعرض زرار التنزيل بدل شريط تقدم وهمي
-    el.hidden = true;
-    if (dl) dl.hidden = false;
-    return;
-  }
-  el.hidden = false;
-  el.textContent = `بننزّل الأصوات للاستماع بدون نت · ${done}/${total}`;
-  el.style.setProperty('--p', Math.round((done / total) * 100) + '%');
-  if (dl) dl.hidden = true;
+  el.style.setProperty('--p', pct + '%');
 }
 
-async function prefetchAll(force) {
+async function prefetchAll() {
   if (cacheState.running) return;
-  if (!force && !onWifi()) return;
   if (!('caches' in window)) return;
   if (navigator.connection && navigator.connection.saveData) return;
   cacheState.running = true;
