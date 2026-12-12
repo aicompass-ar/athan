@@ -178,6 +178,10 @@ function renderPrayer() {
   }
   paintAdhanHint();
   tick();
+  if (!window.__athanFirstPaint) {
+    window.__athanFirstPaint = performance.now();
+    try { performance.mark('athan-first-render'); } catch {}
+  }
 }
 
 
@@ -690,7 +694,18 @@ async function boot() {
   try { await initQuran(); } catch (e) { console.warn('quran', e); }
   try { await initAdhkar(); } catch (e) { console.warn('adhkar', e); }
 
-  if ('serviceWorker' in navigator) {
+  // جوّه الـAPK الملفات محلية أصلاً، فالـservice worker مالوش لازمة (وبنشيل القديم لو موجود)
+  const bundled = new URLSearchParams(location.search).has('app');
+  if (bundled && 'serviceWorker' in navigator) {
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for (const r of regs) await r.unregister();
+    } catch {}
+    try {
+      const keys = await caches.keys();
+      for (const k of keys) if (/^athan-v\d+$/.test(k)) await caches.delete(k);
+    } catch {}
+  } else if ('serviceWorker' in navigator) {
     try { await navigator.serviceWorker.register('./sw.js'); } catch {}
   }
   if (window.matchMedia('(display-mode: standalone)').matches) return;

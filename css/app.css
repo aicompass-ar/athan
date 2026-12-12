@@ -413,6 +413,8 @@ select{
 .adhan-banner .ab-btn{width:auto;min-height:48px;padding:0 16px;margin:0;font-size:14px;border-radius:14px}
 
 /* ---------- سطر تنزيل أصوات الأذكار ---------- */
+.adhkar-dl{display:block;width:100%;margin:0 0 14px;padding:13px 14px;border-radius:14px;border:1px solid var(--line-soft);background:transparent;color:var(--sand);font:600 14px var(--font-ui);cursor:pointer}
+.adhkar-dl[hidden]{display:none}
 .cache-line{
   margin:0 0 12px;padding:10px 14px;border-radius:12px;
   background:rgba(255,255,255,.04);border:1px solid var(--line-soft);
