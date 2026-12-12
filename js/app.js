@@ -198,7 +198,7 @@ function renderPrayer() {
   $('#method-select').value = settings.method;
   $('#voice-select').value = settings.voice;
   $$('#madhab-seg button').forEach(b => b.classList.toggle('is-on', Number(b.dataset.madhab) === Number(settings.madhab)));
-  $('#toggle-adhan').setAttribute('aria-checked', String(!!settings.adhanOn));
+  paintScheduledAdhan();
   $('#toggle-notify').setAttribute('aria-checked', String(!!settings.notify));
   paintZone();
   const csEl = $('#country-select');
@@ -314,7 +314,6 @@ function checkAdhan(times, now) {
 let adhanPreview = null;
 
 function paintAdhanPreview(active) {
-  $('#speak-next')?.setAttribute('aria-pressed', String(active));
   const test = $('#test-adhan');
   if (test) test.textContent = active ? 'وقّف تجربة الأذان' : 'جرّب الأذان';
 }
@@ -330,41 +329,34 @@ function stopAdhanPreview() {
   paintAdhanPreview(false);
 }
 
-const PREVIEW_KEY = 'athan.preview.on';
-let previewWanted = false;
-let previewRestorePending = true;
-try { previewWanted = localStorage.getItem(PREVIEW_KEY) === '1'; } catch {}
-function rememberPreview(on) {
-  previewWanted = on;
-  try { localStorage.setItem(PREVIEW_KEY, on ? '1' : '0'); } catch {}
-}
 function suspendWebPreview() {
-  if (typeof window.AthanNative?.togglePreview === 'function') return;
-  previewRestorePending = true;
   stopAdhanPreview();
-}
-function restoreAdhanPreview() {
-  if (typeof window.AthanNative?.togglePreview === 'function') {
-    // Native owns the state; boot can run before WebView reports DOM focus.
-    window.AthanNative.syncPreview?.();
-    return;
-  }
-  if (document.hidden || !document.hasFocus()) return;
-  if (previewRestorePending) {
-    previewRestorePending = false;
-    if (previewWanted && !adhanPreview) startWebPreview();
-  }
 }
 function toggleAdhanPreview() {
   if (document.hidden || !document.hasFocus()) return;
-  if (typeof window.AthanNative?.togglePreview === 'function') {
+  if (typeof window.AthanNative?.togglePreview === 'function' && typeof window.AthanNative?.setScheduledAdhanEnabled === 'function') {
     window.AthanNative.togglePreview(voice().id, Math.round(volumeLevel() * 100));
     return;
   }
-  if (previewWanted) { rememberPreview(false); stopAdhanPreview(); return; }
-  rememberPreview(true);
+  if (adhanPreview) { stopAdhanPreview(); return; }
   startWebPreview();
 }
+function paintScheduledAdhan() {
+  const value = String(!!settings.adhanOn);
+  $('#speak-next')?.setAttribute('aria-checked', value);
+  $('#toggle-adhan')?.setAttribute('aria-checked', value);
+}
+function syncScheduledAdhanSwitch() {
+  paintScheduledAdhan();
+  window.AthanNative?.setScheduledAdhanEnabled?.(!!settings.adhanOn);
+}
+function toggleScheduledAdhan() {
+  set('adhanOn', !settings.adhanOn);
+  syncScheduledAdhanSwitch();
+  if (settings.adhanOn && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  toast(settings.adhanOn ? 'الأذان في وقته: شغّال' : 'الأذان في وقته: صامت');
+}
+
 function startWebPreview() {
   const preview = applyVolume(new Audio(voice().file));
   adhanPreview = preview;
@@ -372,7 +364,6 @@ function startWebPreview() {
   const finish = () => {
     if (adhanPreview !== preview) return;
     stopAdhanPreview();
-    paintAdhanPreview(previewWanted);
   };
   preview.addEventListener('ended', finish, { once: true });
   preview.addEventListener('pause', finish, { once: true });
@@ -381,7 +372,6 @@ function startWebPreview() {
   preview.play().catch(err => {
     if (adhanPreview !== preview) return;
     stopAdhanPreview();
-    paintAdhanPreview(previewWanted);
   });
 }
 
@@ -676,7 +666,7 @@ function wireSettings() {
     closeSheet('sheet-settings'); closeSheet('sheet-reciters');
   }));
   const speak = $('#speak-next');
-  if (speak) speak.addEventListener('click', e => { if (e.isTrusted) toggleAdhanPreview(); });
+  if (speak) speak.addEventListener('click', toggleScheduledAdhan);
   $('#method-select').addEventListener('change', e => { set('method', e.target.value); renderPrayer(); toast('تم تغيير طريقة الحساب'); });
   $('#voice-select').addEventListener('change', e => {
     set('voice', e.target.value);
@@ -732,12 +722,7 @@ function wireSettings() {
     if (!b) return;
     changeTzOffset(Number(b.dataset.tz));
   });
-  $('#toggle-adhan').addEventListener('click', () => {
-    set('adhanOn', !settings.adhanOn);
-    $('#toggle-adhan').setAttribute('aria-checked', String(!!settings.adhanOn));
-    if (settings.adhanOn && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
-    toast(settings.adhanOn ? 'الأذان شغال' : 'الأذان مقفول');
-  });
+  $('#toggle-adhan').addEventListener('click', toggleScheduledAdhan);
   $('#toggle-notify').addEventListener('click', async () => {
     const next = !settings.notify;
     if (next && 'Notification' in window && Notification.permission !== 'granted') {
@@ -837,6 +822,7 @@ function showInstallCard() {
 async function boot() {
   setZoneShift(zoneShiftFor(settings));
   bootAt = shiftedNow().getTime();      // أي صلاة وقتها عدّى قبل كده مش هترنّ تاني
+  syncScheduledAdhanSwitch();
   pushVolumeToNative();                  // نوصل مستوى الصوت للمنبه في أندرويد
   fillSettings();
   wireSettings();
@@ -846,7 +832,7 @@ async function boot() {
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) suspendWebPreview();
-    else { restoreAdhanPreview(); renderPrayer(); tick(); }
+    else { renderPrayer(); tick(); }
   });
 
   // WebView may retain its document when Android returns to the Activity.
@@ -859,13 +845,15 @@ async function boot() {
     version.textContent = 'أندرويد ' + window.AthanNative.getAppVersion() + ' · ' + version.textContent;
   }
   for (const event of ['blur', 'pagehide']) window.addEventListener(event, suspendWebPreview);
-  for (const event of ['focus', 'pageshow']) window.addEventListener(event, restoreAdhanPreview);
   document.addEventListener('freeze', suspendWebPreview);
-  document.addEventListener('resume', restoreAdhanPreview);
-  restoreAdhanPreview();
-  document.addEventListener('pointerdown', e => {
-    if (!e.target.closest('#speak-next, #test-adhan')) unlockAudio();
-  }, { once: true });
+  if (!inNativeApp()) {
+    const prime = e => {
+      if (e.target.closest('#speak-next, #toggle-adhan, #test-adhan, #open-settings, #sheet-settings')) return;
+      document.removeEventListener('pointerdown', prime);
+      unlockAudio();
+    };
+    document.addEventListener('pointerdown', prime);
+  }
 
   try { renderTables(); } catch (e) { console.warn('tables', e); }
   initPanes();
