@@ -109,9 +109,10 @@ function initCompass() {
 function goPane(idx, behavior = 'smooth') {
   const p = $('#panes');
   if (!p) return;
-  const el = p.querySelector('[data-pane="' + idx + '"]');
-  if (!el) return;
-  el.scrollIntoView({ inline: 'start', block: 'nearest', behavior });
+  if (!p.querySelector('[data-pane="' + idx + '"]')) return;
+  const target = -idx * p.clientWidth;      // الصفحات RTL، فالسالب هو اللي بيقدّم
+  if (behavior === 'auto') p.scrollLeft = target;
+  else p.scrollTo({ left: target, behavior });
 }
 function initPanes() {
   const panes = $('#panes');
@@ -121,8 +122,7 @@ function initPanes() {
     const idx = Math.round(Math.abs(panes.scrollLeft) / Math.max(1, panes.clientWidth));
     dots.forEach((d, i) => d.classList.toggle('is-on', i === idx));
   };
-  const first = panes.querySelector('[data-pane="0"]');
-  if (first) first.scrollIntoView({ inline: 'start', block: 'nearest' });
+  panes.scrollLeft = 0;
   panes.addEventListener('scroll', sync, { passive: true });
   sync();
   const cal = $('#open-month');
