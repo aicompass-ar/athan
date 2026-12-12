@@ -8,15 +8,16 @@ export const DEFAULTS = {
   method: 'egypt',
   madhab: 1,
   adhanOn: true,
-  voice: 'fakhry',
+  voice: 'abdulbasit',
   notify: true,
   reciter: 'minshawi',
 };
 
 export const VOICES = [
-  { id: 'fakhry',    name: 'أذان الشيخ صباح فخري',   file: './audio/adhan/fakhry.mp3' },
-  { id: 'aaqib',     name: 'أذان — عاقب عزيز',        file: './audio/adhan/aaqib.mp3' },
-  { id: 'beautiful', name: 'أذان هادئ (تسجيل)',       file: './audio/adhan/beautiful.mp3' },
+  { id: 'abdulbasit', name: 'الشيخ عبد الباسط عبد الصمد', file: './audio/adhan/abdulbasit.mp3' },
+  { id: 'makkah',     name: 'أذان الحرم المكي',            file: './audio/adhan/makkah.mp3' },
+  { id: 'madinah',    name: 'أذان المسجد النبوي',          file: './audio/adhan/madinah.mp3' },
+  { id: 'aqsa',       name: 'أذان المسجد الأقصى',          file: './audio/adhan/aqsa.mp3' },
 ];
 
 function read() {
@@ -28,6 +29,12 @@ function read() {
 }
 
 export const settings = read();
+
+// لو الصوت المحفوظ اتشال من القايمة، نرجّعه لأول صوت بدل ما يبقى فاضي
+if (!VOICES.some(v => v.id === settings.voice)) {
+  settings.voice = VOICES[0].id;
+  try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch {}
+}
 
 export function save() {
   try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch {}

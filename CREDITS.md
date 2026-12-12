@@ -1,15 +1,15 @@
 # المصادر والحقوق
 
 ## صوت الأذان (مرخّص للاستخدام والتوزيع)
-كل التسجيلات من ويكيميديا كومنز:
 
-| الملف | التسجيل | الترخيص |
-|---|---|---|
-| `audio/adhan/fakhry.mp3` | [Call to prayer by Sabah Fakhry](https://commons.wikimedia.org/wiki/File:Call_to_prayer_by_Sabah_Fakhry.mp3) | ملكية عامة (Public domain) |
-| `audio/adhan/aaqib.mp3` | [The Adhan – Muslim Call to Prayer – Aaqib Azeez](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3) | CC0 1.0 |
-| `audio/adhan/beautiful.mp3` | [Beautiful adhan](https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg) (Adam-synagda) | CC0 1.0 |
+| الملف | التسجيل | المصدر | الترخيص |
+|---|---|---|---|
+| `audio/adhan/abdulbasit.mp3` | أذان القاهرة — الشيخ عبد الباسط عبد الصمد | [أذان مساجد العالم](https://archive.org/details/azaan-of-world-mosques_202608) (ملف Cairo Abdul Baset.mp3) | Creative Commons Public Domain Mark 1.0 كما هو معلن على صفحة المصدر |
+| `audio/adhan/makkah.mp3` | أذان الحرم المكي — الشيخ علي أحمد ملا | نفس المصدر (ملف 4th Haram Makkah by Mulla.mp3) | Creative Commons Public Domain Mark 1.0 كما هو معلن على صفحة المصدر |
+| `audio/adhan/madinah.mp3` | أذان المسجد النبوي | [ويكيميديا كومنز](https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg) — تسجيل ejaz215 عبر freesound.org | CC BY 3.0 (مع ذكر المؤلف) |
+| `audio/adhan/aqsa.mp3` | أذان المسجد الأقصى — الشيخ ناجي قزاز | [أذان مساجد العالم](https://archive.org/details/azaan-of-world-mosques_202608) (ملف Al-Aqsa Masjid Naaji Qazzaaz.mp3) | Creative Commons Public Domain Mark 1.0 كما هو معلن على صفحة المصدر |
 
-الملفات مرفوعة كما هي (اتحولت من ogg لـ mp3 من غير أي تعديل في الصوت).
+الملفات اتضغطت (mono، 80 kbps MP3) من التسجيلات الأصلية بدون أي تعديل في الصوت نفسه.
 
 ## القرآن الكريم
 - البث من `cdn.mp3quran.net` (مشروع mp3quran) — سور كاملة بصوت: محمد صديق المنشاوي (مرتل)، محمود خليل الحصري (مرتل)، عبد الباسط عبد الصمد (مرتل)، مشاري راشد العفاسي، ماهر المعيقلي، ياسر الدوسري، ناصر القطامي.
