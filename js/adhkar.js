@@ -1,4 +1,4 @@
-/* الأذكار المكتوبة: قراءة وعدّاد. التسجيلات لها قسم منفصل. */
+/* الأذكار المكتوبة: قراءة وعدّاد. */
 import { loadJSON, toast, $ } from './store.js';
 
 const ICONS = {
@@ -20,16 +20,6 @@ export async function initAdhkar() {
   renderGrid();
   $('#adhkar-back').addEventListener('click', back);
   $('#adhkar-reset').addEventListener('click', resetCounts);
-  $('#adhkar-mode-read').addEventListener('click', () => setMode('read'));
-  $('#adhkar-mode-listen').addEventListener('click', () => setMode('listen'));
-}
-
-function setMode(mode) {
-  const listening = mode === 'listen';
-  $('#adhkar-mode-read').setAttribute('aria-pressed', String(!listening));
-  $('#adhkar-mode-listen').setAttribute('aria-pressed', String(listening));
-  $('#adhkar-read').hidden = listening;
-  $('#adhkar-audio-panel').hidden = !listening;
 }
 
 function renderGrid() {
@@ -107,7 +97,6 @@ function resetCounts() {
 
 function back() {
   showScreen('adhkar');
-  setMode('read');
   window.scrollTo({ top: 0 });
 }
 

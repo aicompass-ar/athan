@@ -189,12 +189,6 @@ body.has-player #screens{padding-bottom:calc(var(--tabbar-h) + var(--safe-b) + 1
 .surah-list .dl{width:18px;height:18px;color:var(--ok);flex:none}
 
 /* ---------- adhkar ---------- */
-.adhkar-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 16px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--night-700)}
-.adhkar-modes button{min-height:48px;border:0;border-radius:11px;background:transparent;color:var(--ink-dim);font:700 15px var(--font-ui)}
-.adhkar-modes button[aria-pressed="true"]{background:var(--sand);color:var(--night-800)}
-.adhkar-audio-status{padding:20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--night-700)}
-.adhkar-audio-status h2{font-size:18px;margin:0 0 8px}
-.adhkar-audio-status p{margin:0;color:var(--ink-dim);font-size:14px;line-height:1.9}
 .adhkar-grid{display:grid;gap:12px;margin-top:6px}
 .adhkar-card{
   display:flex;align-items:center;gap:14px;text-align:right;width:100%;
@@ -241,19 +235,6 @@ body.has-player #screens{padding-bottom:calc(var(--tabbar-h) + var(--safe-b) + 1
 }
 .count-btn:active{background:rgba(233,205,139,.28)}
 .count-btn.done{background:rgba(143,211,168,.16);border-color:rgba(143,211,168,.45);color:var(--ok)}
-.dhikr-audio{
-  width:48px;height:48px;border-radius:14px;border:1px solid var(--line);
-  background:transparent;color:var(--sand);display:grid;place-items:center;flex:none;
-}
-.dhikr-audio svg{width:22px;height:22px}
-.dhikr-spacer{flex:1}
-.rep-badge{
-  min-height:32px;padding:0 10px;border-radius:99px;display:inline-flex;align-items:center;
-  background:rgba(233,205,139,.16);color:var(--sand);font:700 13px var(--font-ui);
-  font-variant-numeric:tabular-nums;
-}
-.rep-badge[hidden]{display:none}
-
 /* ---------- player ---------- */
 .player{
   position:fixed;left:0;right:0;bottom:calc(var(--tabbar-h) + var(--safe-b));
