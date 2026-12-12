@@ -1,5 +1,5 @@
 /* App releases: run ./scripts/bump-release.sh N before publishing. */
-const VERSION = 'athan-shell-v71';
+const VERSION = 'athan-shell-v72';
 const AUDIO = 'athan-audio-v1';
 const scope = new URL(self.registration.scope);
 const entry = new URL('./', scope).href;
@@ -7,7 +7,7 @@ const SHELL = [
   './', './css/app.css', './css/fonts.css',
   './js/store.js', './js/prayer.js', './js/app.js', './js/quran.js', './js/adhkar.js', './js/places.js',
   './data/surahs.json', './data/reciters.json', './data/adhkar.json', './data/surah-silence.json', './data/rare.json',
-  './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
+  './assets/qr-apk.svg', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './fonts/Cairo-400-arabic.woff2', './fonts/Cairo-400-latin.woff2',
   './fonts/NotoNaskhArabic-400-arabic.woff2', './fonts/NotoNaskhArabic-400-latin.woff2'
 ];

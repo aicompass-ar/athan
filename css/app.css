@@ -607,3 +607,5 @@ select{
 #speak-next[aria-checked="true"]{background:var(--sand);color:var(--green-ink)}
 
 #player-download.stream-only{display:none}
+
+.qr-img{display:block;width:min(260px,68vw);height:auto;margin:12px auto 0;border-radius:10px}
