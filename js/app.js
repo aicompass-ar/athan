@@ -361,6 +361,14 @@ function fillSettings() {
 }
 
 /* ---------- مستوى صوت الأذان ---------- */
+function pushVolumeToNative() {
+  try {
+    if (window.AthanNative && typeof window.AthanNative.setVolume === 'function') {
+      window.AthanNative.setVolume(Math.round(volumeLevel() * 100));
+    }
+  } catch {}
+}
+
 function paintVolume() {
   const r = $('#volume-range'), v = $('#vol-val');
   if (r) r.value = String(Math.round(volumeLevel() * 100));
@@ -705,6 +713,7 @@ function showInstallCard() {
 async function boot() {
   setZoneShift(zoneShiftFor(settings));
   bootAt = shiftedNow().getTime();      // أي صلاة وقتها عدّى قبل كده مش هترنّ تاني
+  pushVolumeToNative();                  // نوصل مستوى الصوت للمنبه في أندرويد
   fillSettings();
   wireSettings();
   fillCountrySelect();
@@ -737,6 +746,7 @@ async function boot() {
 document.addEventListener('setting', e => {
   if (e.detail.key === 'adhanVolume') {
     applyVolume(adhanAudio);
+    pushVolumeToNative();
     const el = $('#vol-val');
     if (el) el.textContent = Math.round(volumeLevel() * 100) + '%';
     return;
