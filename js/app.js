@@ -790,9 +790,6 @@ async function boot() {
   try { await initQuran(); } catch (e) { console.warn('quran', e); }
   try { await initAdhkar(); } catch (e) { console.warn('adhkar', e); }
 
-  if ('serviceWorker' in navigator) {
-    try { await navigator.serviceWorker.register('./sw.js'); } catch {}
-  }
   if (window.matchMedia('(display-mode: standalone)').matches) return;
   setTimeout(showInstallCard, 1500);
 }

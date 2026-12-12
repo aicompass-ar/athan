@@ -25,3 +25,7 @@ python3 -m http.server 8080
 
 ## الحقوق والتراخيص
 شوف [CREDITS.md](CREDITS.md).
+
+## Publishing
+
+Run `./scripts/bump-release.sh NUMBER` (next higher integer) before each web deploy. It updates the shell cache version, the HTML release marker, and its asset query strings together. Do not reset WebView storage for an ordinary update.

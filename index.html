@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المؤذن">
-<link rel="stylesheet" href="./css/fonts.css?v=53">
-<link rel="stylesheet" href="./css/app.css?v=53">
+<link rel="stylesheet" href="./css/fonts.css?v=54">
+<link rel="stylesheet" href="./css/app.css?v=54">
 </head>
 <body>
 <div class="app">
@@ -341,44 +341,40 @@
 
 </div>
 <script>
-/* لو الصفحة ما اشتغلتش خلال ٤ ثواني: ننضّف الـservice worker والكاش ونعيد التحميل مرة واحدة.
-   ده بيعالج الجهاز اللي عنده نسخة قديمة عالقة في الكاش — الحالة اللي بيظهر فيها الشكل من غير ما يشتغل. */
 (function () {
-  var KEY = 'athan.repair';
-  function stuck() {
-    try { return !window.__athanBooted; } catch (e) { return true; }
-  }
-  setTimeout(function () {
-    if (!stuck()) return;
-    var done = 0;
-    try { done = Number(sessionStorage.getItem(KEY) || 0); } catch (e) {}
-    if (done >= 1) return;                 // مرة واحدة في الجلسة، مفيش لوب
-    try { sessionStorage.setItem(KEY, String(done + 1)); } catch (e) {}
-    var jobs = [];
-    try {
-      if ('serviceWorker' in navigator) {
-        jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
-          return Promise.all(rs.map(function (r) { return r.unregister(); }));
-        }));
-      }
-    } catch (e) {}
-    try {
-      if (window.caches) {
-        jobs.push(caches.keys().then(function (ks) {
-          return Promise.all(ks.filter(function (k) { return k.indexOf('athan-adhkar') < 0 && k.indexOf('athan-quran') < 0; })
-                             .map(function (k) { return caches.delete(k); }));
-        }));
-      }
-    } catch (e) {}
-    Promise.all(jobs).catch(function () {}).then(function () {
+  if (!('serviceWorker' in navigator)) return;
+  var build = 'athan-shell-v54';
+  var refreshing = false;
+  function checkController() {
+    var worker = navigator.serviceWorker.controller;
+    if (!worker || refreshing || !navigator.onLine) return;
+    var channel = new MessageChannel();
+    var timeout = setTimeout(function () { channel.port1.close(); }, 2000);
+    channel.port1.onmessage = function (event) {
+      clearTimeout(timeout);
+      channel.port1.close();
+      if (!/^athan-shell-v[0-9]+$/.test(event.data) || Number(event.data.split('v').pop()) <= Number(build.split('v').pop()) || refreshing) return;
+      // Reload at most once per release in this tab; keep settings and downloads.
       try {
-        var u = location.href.split('#')[0].replace(/[?&]fix=\d+/, '');
-        location.replace(u + (u.indexOf('?') < 0 ? '?' : '&') + 'fix=' + Date.now());
-      } catch (e) { location.reload(); }
-    });
-  }, 4000);
+        if (sessionStorage.getItem('athan.reloaded') === event.data) return;
+        sessionStorage.setItem('athan.reloaded', event.data);
+      } catch { return; }
+      refreshing = true;
+      location.reload();
+    };
+    worker.postMessage('athan-release', [channel.port2]);
+  }
+  navigator.serviceWorker.addEventListener('controllerchange', checkController);
+  var registration = navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+  function update() {
+    if (navigator.onLine) registration.then(function (reg) { return reg.update(); }).catch(function () {});
+  }
+  registration.then(checkController).catch(function () {});
+  window.addEventListener('online', update);
+  window.addEventListener('pageshow', function (event) { if (event.persisted) update(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) update(); });
 })();
 </script>
-<script type="module" src="./js/app.js?v=53"></script>
+<script type="module" src="./js/app.js?v=54"></script>
 </body>
 </html>
