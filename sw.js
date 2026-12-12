@@ -1,5 +1,5 @@
 /* App releases: run ./scripts/bump-release.sh N before publishing. */
-const VERSION = 'athan-shell-v67';
+const VERSION = 'athan-shell-v68';
 const AUDIO = 'athan-audio-v1';
 const scope = new URL(self.registration.scope);
 const entry = new URL('./', scope).href;
@@ -53,6 +53,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   const rel = url.pathname.slice(scope.pathname.length);
   const navigation = req.mode === 'navigate' && (!rel || rel === 'index.html');
+  // This recording is cleared for streaming, not app-managed offline storage.
+  if (rel === 'audio/rare/abdulbasit-duha-sharh-tin.mp3') return;
   if (rel.startsWith('audio/')) {
     if (req.headers.has('range')) return;
     event.respondWith((async () => {

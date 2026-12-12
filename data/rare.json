@@ -96,5 +96,13 @@
   "label": "سورة التكوير — بطريقته الفريدة (تسجيل نادر)",
   "url": "./audio/rare/takwir-farida.mp3",
   "dur": 1103
+ },
+ {
+  "id": "rare15",
+  "reciter": "عبد الباسط عبد الصمد",
+  "label": "الضحى والشرح والتين بالقراءات",
+  "url": "./audio/rare/abdulbasit-duha-sharh-tin.mp3",
+  "dur": 741,
+  "streamOnly": true
  }
 ]

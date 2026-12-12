@@ -134,6 +134,7 @@ async function playRare(i) {
   document.body.classList.add('has-player');
   $('#player-surah').textContent = e.label;
   $('#player-reciter').textContent = e.reciter;
+  paintDownloadState();
   $('#player-toggle').disabled = true;
   updateMetadataRare(e);
   try {
@@ -513,6 +514,7 @@ function startSeek(e) {
 
 function paintDownloadState() {
   const btn = $('#player-download');
+  btn.classList.toggle('stream-only', Boolean(rare[rareIndex]?.streamOnly));
   const has = currentSurah && downloaded.has(currentSurah.n);
   btn.classList.toggle('is-ok', !!has);
   btn.setAttribute('aria-label', has ? 'السورة محمّلة' : 'تحميل السورة للاستماع بدون نت');

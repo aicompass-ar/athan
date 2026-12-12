@@ -605,3 +605,5 @@ select{
 #speak-next .speaker-waves, #speak-next[aria-checked="true"] .speaker-off{display:none}
 #speak-next[aria-checked="true"] .speaker-waves{display:inline}
 #speak-next[aria-checked="true"]{background:var(--sand);color:var(--green-ink)}
+
+#player-download.stream-only{display:none}
