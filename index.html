@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المؤذن">
-<link rel="stylesheet" href="./css/fonts.css?v=52">
-<link rel="stylesheet" href="./css/app.css?v=52">
+<link rel="stylesheet" href="./css/fonts.css?v=53">
+<link rel="stylesheet" href="./css/app.css?v=53">
 </head>
 <body>
 <div class="app">
@@ -221,6 +221,17 @@
       </div>
 
       <div class="field">
+        <label for="hijri-offset">تعديل التاريخ الهجري</label>
+        <select id="hijri-offset">
+          <option value="-2">ناقص يومين</option>
+          <option value="-1">ناقص يوم</option>
+          <option value="0" selected>بدون تعديل</option>
+          <option value="1">زائد يوم</option>
+          <option value="2">زائد يومين</option>
+        </select>
+      </div>
+
+      <div class="field">
         <label for="country-select">الدولة</label>
         <select id="country-select"></select>
       </div>
@@ -368,6 +379,6 @@
   }, 4000);
 })();
 </script>
-<script type="module" src="./js/app.js?v=52"></script>
+<script type="module" src="./js/app.js?v=53"></script>
 </body>
 </html>

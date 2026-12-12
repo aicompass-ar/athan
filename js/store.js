@@ -7,6 +7,7 @@ export const DEFAULTS = {
   place: 'زاوية النجار — قليوب',
   method: 'egypt',
   monthCalendar: 'hijri',
+  hijriOffset: 0,
   madhab: 1,
   adhanOn: true,
   voice: 'abdulbasit',
@@ -58,6 +59,7 @@ settings.tzOffset = Math.max(-720, Math.min(840, Math.round(Number(settings.tzOf
 if (settings.tzMode !== 'manual') settings.tzMode = 'auto';
 if (settings.dstMode !== 'off') settings.dstMode = 'auto';
 if (settings.monthCalendar !== 'gregorian') settings.monthCalendar = 'hijri';
+settings.hijriOffset = [-2, -1, 0, 1, 2].includes(Number(settings.hijriOffset)) ? Number(settings.hijriOffset) : 0;
 
 // لو الصوت المحفوظ اتشال من القايمة، نرجّعه لأول صوت بدل ما يبقى فاضي
 if (!VOICES.some(v => v.id === settings.voice)) {

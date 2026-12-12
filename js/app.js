@@ -116,6 +116,10 @@ const THEAD = ['اليوم', 'الفجر', 'الشروق', 'الظهر', 'الع
 /* جدول مواقيت لأي مجموعة أيام — نفس الجدول بيستخدم للأسبوع والشهر */
 const monthGregorianFmt = new Intl.DateTimeFormat('ar-EG-u-ca-gregory-nu-latn', { month: 'long', year: 'numeric' });
 
+function hijriDisplayDate(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + settings.hijriOffset, 12);
+}
+
 function tableHTML(days, calendar) {
   const hijriFirst = calendar === 'hijri';
   const now = shiftedNow();
@@ -125,7 +129,7 @@ function tableHTML(days, calendar) {
     const t = applyOffsets(computeTimes({ y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate() },
       settings.lat, settings.lng, settings), settings.offsets);
     const isToday = day.toDateString() === now.toDateString();
-    const hij = hijriParts(day).day;
+    const hij = hijriParts(hijriDisplayDate(day)).day;
     const label = hijriFirst
       ? `${wd.format(day)} ${hij}<small><bdi>${day.getDate()}/${day.getMonth() + 1}</bdi></small>`
       : `${wd.format(day)} ${day.getDate()}<small>${hij}</small>`;
@@ -157,12 +161,12 @@ function renderMonth() {
     t.innerHTML = tableHTML(days, 'gregorian');
     return;
   }
-  const { day, month, year } = hijriParts(now);
+  const { day, month, year } = hijriParts(hijriDisplayDate(now));
   const dayAt = delta => new Date(now.getFullYear(), now.getMonth(), now.getDate() + delta, 12);
   if (title) title.textContent = `مواقيت ${month} ${year} هـ`;
   const days = [];
   for (let i = 1 - day; i < 31; i++) {
-    const date = dayAt(i), h = hijriParts(date);
+    const date = dayAt(i), h = hijriParts(hijriDisplayDate(date));
     if (h.month !== month || h.year !== year) break;
     days.push(date);
   }
@@ -183,7 +187,7 @@ function renderPrayer() {
   // التاريخ: الهجري كبير في المحراب، والميلادي والتوقيت تحته
   const dayName = new Intl.DateTimeFormat('ar-EG', { weekday: 'long' }).format(now);
   const dateEl = $('#date-line');
-  if (dateEl) dateEl.textContent = `${dayName} · ${hijriString(now)}`;
+  if (dateEl) dateEl.textContent = `${dayName} · ${hijriString(hijriDisplayDate(now))}`;
   const tzEl = $('#tz-line');
   if (tzEl) tzEl.textContent = gregorianString(now);
 
@@ -388,6 +392,8 @@ function fillSettings() {
   });
   const monthCal = $('#month-calendar');
   if (monthCal) monthCal.value = settings.monthCalendar;
+  const hijriOffset = $('#hijri-offset');
+  if (hijriOffset) hijriOffset.value = String(settings.hijriOffset);
   fillOffsets();
   paintVolume();
 }
@@ -572,6 +578,16 @@ function resetOffsets() {
 
 function wireSettings() {
   wireVolume();
+  $('#hijri-offset')?.addEventListener('change', e => {
+    const days = Number(e.target.value);
+    if (![-2, -1, 0, 1, 2].includes(days)) return;
+    // تغيير تسمية اليوم فقط؛ ساعة الجهاز ومواعيد الصلاة ما بتتغيرش.
+    set('hijriOffset', days);
+    renderPrayer();
+    renderTables();
+    const pane = $('#month-table')?.closest('.pane');
+    if (pane && settings.monthCalendar === 'hijri') pane.scrollTop = 0;
+  });
   $('#month-calendar')?.addEventListener('change', e => {
     set('monthCalendar', e.target.value === 'gregorian' ? 'gregorian' : 'hijri');
     renderMonth();
