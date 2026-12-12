@@ -15,6 +15,8 @@ export const DEFAULTS = {
 
 export const VOICES = [
   { id: 'abdulbasit', name: 'الشيخ عبد الباسط عبد الصمد', file: './audio/adhan/abdulbasit.mp3' },
+  { id: 'refaat',     name: 'الشيخ محمد رفعت',            file: './audio/adhan/refaat.mp3' },
+  { id: 'qatami',     name: 'الشيخ ناصر القطامي',          file: './audio/adhan/qatami.mp3' },
   { id: 'makkah',     name: 'أذان الحرم المكي',            file: './audio/adhan/makkah.mp3' },
   { id: 'madinah',    name: 'أذان المسجد النبوي',          file: './audio/adhan/madinah.mp3' },
   { id: 'aqsa',       name: 'أذان المسجد الأقصى',          file: './audio/adhan/aqsa.mp3' },
