@@ -13,10 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المؤذن">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/app.css?v=38">
+<link rel="stylesheet" href="./css/fonts.css?v=40">
+<link rel="stylesheet" href="./css/app.css?v=40">
 </head>
 <body>
 <div class="app">
@@ -305,6 +303,45 @@
   </div>
 
 </div>
-<script type="module" src="./js/app.js?v=38"></script>
+<script>
+/* لو الصفحة ما اشتغلتش خلال ٤ ثواني: ننضّف الـservice worker والكاش ونعيد التحميل مرة واحدة.
+   ده بيعالج الجهاز اللي عنده نسخة قديمة عالقة في الكاش — الحالة اللي بيظهر فيها الشكل من غير ما يشتغل. */
+(function () {
+  var KEY = 'athan.repair';
+  function stuck() {
+    try { return !window.__athanBooted; } catch (e) { return true; }
+  }
+  setTimeout(function () {
+    if (!stuck()) return;
+    var done = 0;
+    try { done = Number(sessionStorage.getItem(KEY) || 0); } catch (e) {}
+    if (done >= 1) return;                 // مرة واحدة في الجلسة، مفيش لوب
+    try { sessionStorage.setItem(KEY, String(done + 1)); } catch (e) {}
+    var jobs = [];
+    try {
+      if ('serviceWorker' in navigator) {
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.map(function (r) { return r.unregister(); }));
+        }));
+      }
+    } catch (e) {}
+    try {
+      if (window.caches) {
+        jobs.push(caches.keys().then(function (ks) {
+          return Promise.all(ks.filter(function (k) { return k.indexOf('athan-adhkar') < 0 && k.indexOf('athan-quran') < 0; })
+                             .map(function (k) { return caches.delete(k); }));
+        }));
+      }
+    } catch (e) {}
+    Promise.all(jobs).catch(function () {}).then(function () {
+      try {
+        var u = location.href.split('#')[0].replace(/[?&]fix=\d+/, '');
+        location.replace(u + (u.indexOf('?') < 0 ? '?' : '&') + 'fix=' + Date.now());
+      } catch (e) { location.reload(); }
+    });
+  }, 4000);
+})();
+</script>
+<script type="module" src="./js/app.js?v=40"></script>
 </body>
 </html>

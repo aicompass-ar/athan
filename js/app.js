@@ -706,4 +706,4 @@ document.addEventListener('setting', e => {
   }
 });
 
-boot();
+boot().then(() => { window.__athanBooted = true; }).catch(e => console.warn('boot', e));
