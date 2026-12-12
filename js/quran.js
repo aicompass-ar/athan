@@ -62,7 +62,8 @@ export async function initQuran() {
   $('#player-close').addEventListener('click', closePlayer);
   $('#player-track').addEventListener('click', seek);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
-  restoreLast();
+  // مفيش استرجاع تلقائي للمشغّل عند الفتح: الشريط مايظهرش غير لما المستخدم يشغّل حاجة بنفسه.
+  // موضع التوقف محفوظ في resume وبيتطبق لما يرجع يفتح نفس السورة.
 }
 
 function saveResume() {
@@ -73,25 +74,6 @@ function saveResume() {
   lastSave = now;
   resume = { surah: currentSurah.n, time: Math.floor(audio.currentTime) };
   try { localStorage.setItem(RKEY, JSON.stringify(resume)); } catch {}
-}
-
-/* يفتح المشغل على آخر سورة كان بيسمعها، واقف عند نفس المكان */
-async function restoreLast() {
-  if (!resume || !resume.surah) return;
-  const s = surahByN(resume.surah);
-  if (!s) return;
-  ensureAudio();
-  currentSurah = s;
-  pendingSeek = resume.time;
-  $('#player').hidden = false;
-  document.body.classList.add('has-player');
-  $('#player-surah').textContent = `${s.n}. سورة ${s.name}`;
-  $('#player-reciter').textContent = reciter().name;
-  audio.src = surahUrl(s.n);
-  paintPlaying(false);
-  paintDownloadState();
-  const mm = Math.floor(resume.time / 60), ss = String(resume.time % 60).padStart(2, '0');
-  $('#player-reciter').textContent = reciter().name + ' · وقفت عند ' + mm + ':' + ss;
 }
 
 let pendingSeek = 0;
