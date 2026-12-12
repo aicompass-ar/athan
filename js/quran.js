@@ -308,6 +308,70 @@ function onEnded() {
   handoff();          // احتياطي لو التسليم قبل النهاية فاته
 }
 
+export async function playSurah(n, keepPlaying = false) {
+  const s = surahByN(n);
+  if (!s) return;
+  ensureAudio();
+
+  const sameSurah = currentSurah && currentSurah.n === s.n;
+  if (!sameSurah) {
+    pendingSeek = (resume && resume.surah === s.n && resume.time > 5) ? resume.time : 0;
+    currentSurah = s;
+  }
+  switching = true;
+  handoffArmed = false;
+
+  soloPlay(audio);
+  $('#player').hidden = false;
+  document.body.classList.add('has-player');
+  $('#player-surah').textContent = `${s.n}. سورة ${s.name}`;
+  $('#player-reciter').textContent = reciter().name;
+  $('#player-toggle').disabled = true;
+  updateMetadata();                        // الميتاداتا قبل المصدر
+  try {
+    audio.src = await srcFor(n);
+    audio.loop = repeatOne;
+    await audio.play();
+    paintPlaying(true);
+  } catch (err) {
+    switching = false;
+    paintPlaying(false);
+    toast('محتاج نت عشان تشغّل السورة');
+  } finally {
+    $('#player-toggle').disabled = false;
+  }
+  paintDownloadState();
+  paintProgress();
+  updateMetadata();
+  syncPositionState();
+  setPlaybackState('playing');
+  prefetchNext(nextN(n));
+  markActiveRow();
+}
+
+function markActiveRow() {
+  document.querySelectorAll('#surah-list button').forEach(b => b.classList.remove('is-on'));
+}
+
+function togglePlay() {
+  if (!audio || !currentSurah) return;
+  if (audio.paused) { soloPlay(audio); audio.play(); paintPlaying(true); }
+  else { audio.pause(); paintPlaying(false); }
+}
+
+function paintPlaying(playing) {
+  $('#player-icon').innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+  $('#player-toggle').setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
+}
+
+function step(dir) {
+  if (!currentSurah) return;
+  let n = currentSurah.n + dir;
+  if (n > 114) n = 1;
+  if (n < 1) n = 114;
+  playSurah(n);
+}
+
 function toggleRepeat() {
   repeatOne = !repeatOne;
   if (audio) audio.loop = repeatOne;
