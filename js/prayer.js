@@ -60,12 +60,65 @@ function hourAngle(altitude, lat, decl) {
 }
 
 /** تقديم/تأخير مواقيت كل صلاة لوحدها بالدقايق (موجب = تأخير، سالب = تقديم) */
+/* ---------- المنطقة الزمنية اللي بنعرض بيها ----------
+   المواقيت بتتحسب كـ instants حقيقية (UTC)، والعرض بس هو اللي بيتغيّر:
+   - تلقائي: توقيت الموبايل زي ما هو.
+   - التوقيت الصيفي مقفول: بنستخدم التوقيت الشتوي بتاع البلد.
+   - فرق يدوي: المستخدم بيحدد UTC+N بنفسه (لو مسافر أو الموبايل غلط). */
+let ZSHIFT = 0;                       // دقايق: (توقيت العرض − توقيت الموبايل)
+export function setZoneShift(min) { ZSHIFT = Math.round(Number(min) || 0); }
+export function zoneShift() { return ZSHIFT; }
+
+export function deviceOffsetMin(now = new Date()) { return -now.getTimezoneOffset(); }
+
+export function stdOffsetMin(now = new Date()) {
+  const y = now.getFullYear();
+  const jan = -new Date(y, 0, 1).getTimezoneOffset();
+  const jul = -new Date(y, 6, 1).getTimezoneOffset();
+  return Math.min(jan, jul);
+}
+
+/** فرق أي منطقة IANA عن جرينتش في لحظة معيّنة، بالدقايق */
+export function zoneOffsetMin(zone, date = new Date()) {
+  if (!zone) return deviceOffsetMin(date);
+  try {
+    const dtf = new Intl.DateTimeFormat('en-US', {
+      timeZone: zone, hour12: false,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+    });
+    const p = {};
+    for (const x of dtf.formatToParts(date)) p[x.type] = x.value;
+    const asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, (+p.hour) % 24, +p.minute, +p.second);
+    return Math.round((asUTC - date.getTime()) / 60000);
+  } catch { return deviceOffsetMin(date); }
+}
+
+export function targetOffsetMin(s = {}) {
+  if (s.tzMode === 'manual') return Math.round(Number(s.tzOffset || 0));
+  const zone = s.tzZone || '';
+  if (s.dstMode === 'off') {
+    if (!zone) return stdOffsetMin();
+    const y = new Date().getFullYear();
+    return Math.min(zoneOffsetMin(zone, new Date(y, 0, 15)), zoneOffsetMin(zone, new Date(y, 6, 15)));
+  }
+  return zoneOffsetMin(zone);
+}
+
+export function zoneShiftFor(s = {}) { return targetOffsetMin(s) - deviceOffsetMin(); }
+
+/** الوقت الحالي بساعة العرض (نفس ساعة المواقيت المعروضة) */
+export function shiftedNow() { return new Date(Date.now() + ZSHIFT * 60000); }
+
 export function applyOffsets(times, offsets) {
   if (!times) return times;
   const out = {};
   for (const k of Object.keys(times)) {
     const m = Number((offsets && offsets[k]) || 0);
-    out[k] = (m && times[k]) ? new Date(times[k].getTime() + m * 60000) : times[k];
+    const t = times[k];
+    if (!t) { out[k] = t; continue; }
+    const delta = (m + ZSHIFT) * 60000;
+    out[k] = delta ? new Date(t.getTime() + delta) : t;
   }
   return out;
 }

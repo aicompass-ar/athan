@@ -1,8 +1,8 @@
 /* أذان — service worker: التطبيق يشتغل من غير نت بعد أول فتحة */
-const VERSION = 'athan-v2';
+const VERSION = 'athan-v3';
 const SHELL = [
   './', './index.html', './css/app.css',
-  './js/store.js', './js/prayer.js', './js/app.js', './js/quran.js', './js/adhkar.js',
+  './js/store.js', './js/prayer.js', './js/app.js', './js/quran.js', './js/adhkar.js', './js/places.js',
   './data/surahs.json', './data/reciters.json', './data/adhkar.json', './data/surah-silence.json', './data/rare.json',
   './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'

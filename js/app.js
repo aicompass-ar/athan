@@ -1,10 +1,14 @@
 /* أذان — التطبيق: المواقيت، الأذان، الإشعارات، التنقل */
-import { computeTimes, applyOffsets, METHODS, PRAYERS, todayParts, nextPrayer, previousPrayer, formatTime, formatCountdown, hijriString, gregorianString, tzInfo } from './prayer.js';
+import { computeTimes, applyOffsets, METHODS, PRAYERS, todayParts, nextPrayer, previousPrayer, formatTime, formatCountdown, hijriString, gregorianString, tzInfo, setZoneShift, zoneShift, zoneShiftFor, shiftedNow, targetOffsetMin, deviceOffsetMin, stdOffsetMin } from './prayer.js';
 import { settings, set, VOICES, OFFSET_KEYS, OFFSET_LIMIT, toast, $, $$, soloPlay } from './store.js';
 import { initQuran, openSheet, closeSheet } from './quran.js';
 import { initAdhkar } from './adhkar.js';
+import { COUNTRIES, findCountry, cityZone } from './places.js';
 
 /* ---------------- المواقيت ---------------- */
+// نضبط ساعة العرض قبل أول رسم: تلقائي / شتوي / فرق يدوي
+setZoneShift(zoneShiftFor(settings));
+
 let cache = { key: '', times: null, tomorrow: null };
 
 function offsetsKey() {
@@ -12,16 +16,16 @@ function offsetsKey() {
 }
 
 function timesKey() {
-  const d = new Date();
-  // فرق التوقيت داخل المفتاح: أول ما التوقيت الصيفي يتغيّر، المواقيت تتحسب من جديد
+  const d = shiftedNow();
+  // فرق التوقيت واختيار المستخدم داخل المفتاح: أول ما يتغيّروا، المواقيت تتحسب من جديد
   return [d.getFullYear(), d.getMonth(), d.getDate(), settings.lat.toFixed(3), settings.lng.toFixed(3),
-          settings.method, settings.madhab, offsetsKey(), d.getTimezoneOffset()].join('|');
+          settings.method, settings.madhab, offsetsKey(), d.getTimezoneOffset(), zoneShift()].join('|');
 }
 
 function getTimes() {
   const k = timesKey();
   if (cache.key !== k) {
-    const now = new Date();
+    const now = shiftedNow();
     const p = todayParts(now);
     const t = new Date(now.getTime() + 86400000);
     const p2 = todayParts(t);
@@ -102,7 +106,7 @@ const THEAD = ['اليوم', 'الفجر', 'الشروق', 'الظهر', 'الع
 
 /* جدول مواقيت لأي مجموعة أيام — نفس الجدول بيستخدم للأسبوع والشهر */
 function tableHTML(days) {
-  const now = new Date();
+  const now = shiftedNow();
   const wd = new Intl.DateTimeFormat('ar-EG', { weekday: 'short' });
   let html = '<thead><tr>' + THEAD.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>';
   days.forEach(day => {
@@ -120,7 +124,7 @@ function renderWeek() {
   const t = $('#week-table');
   if (!t) return;
   const days = [];
-  const base = new Date();
+  const base = shiftedNow();
   for (let i = 0; i < 7; i++) days.push(new Date(base.getFullYear(), base.getMonth(), base.getDate() + i));
   t.innerHTML = tableHTML(days);
 }
@@ -128,7 +132,7 @@ function renderWeek() {
 function renderMonth() {
   const t = $('#month-table');
   if (!t) return;
-  const now = new Date();
+  const now = shiftedNow();
   const y = now.getFullYear(), m = now.getMonth();
   const total = new Date(y, m + 1, 0).getDate();
   const title = $('#month-title');
@@ -146,7 +150,7 @@ function renderTables() { renderWeek(); renderMonth(); }
 /* ---------- شاشة الصلاة ---------- */
 function renderPrayer() {
   const { times, tomorrow } = getTimes();
-  const now = new Date();
+  const now = shiftedNow();
 
   // التاريخ: الهجري كبير في المحراب، والميلادي والتوقيت تحته
   const dayName = new Intl.DateTimeFormat('ar-EG', { weekday: 'long' }).format(now);
@@ -164,6 +168,14 @@ function renderPrayer() {
   $$('#madhab-seg button').forEach(b => b.classList.toggle('is-on', Number(b.dataset.madhab) === Number(settings.madhab)));
   $('#toggle-adhan').setAttribute('aria-checked', String(!!settings.adhanOn));
   $('#toggle-notify').setAttribute('aria-checked', String(!!settings.notify));
+  paintZone();
+  const csEl = $('#country-select');
+  if (csEl) csEl.value = findCountry(settings.country) ? settings.country : 'auto';
+  const cityEl = $('#city-select');
+  if (cityEl) {
+    const cSel = findCountry(settings.country);
+    if (cSel) cityEl.value = String(Math.min(Number(settings.city || 0), cSel.cities.length - 1));
+  }
   paintAdhanHint();
   tick();
 }
@@ -173,7 +185,7 @@ let shownNext = '';
 
 function tick() {
   const { times, tomorrow } = getTimes();
-  const now = new Date();
+  const now = shiftedNow();
   if (timesKey() !== cache.key) { renderPrayer(); return; }
 
   const nx = nextPrayer(times, tomorrow, now);
@@ -224,13 +236,15 @@ function paintAdhanHint() {
 function syncNative(times, tomorrow) {
   try {
     if (!window.AthanNative || typeof window.AthanNative.schedule !== 'function') return;
-    const tzNow = new Date().getTimezoneOffset();
+    const tzNow = new Date().getTimezoneOffset() + '|' + zoneShift();
     if (tzNow === lastNativeTz && Date.now() - lastNativeSync < 30 * 60000) return;
     const out = [];
     for (const p of PRAYERS) {
       if (p.notPrayer) continue;
-      if (times && times[p.key]) out.push({ name: p.name, at: times[p.key].getTime() });
-      if (tomorrow && tomorrow[p.key]) out.push({ name: p.name, at: tomorrow[p.key].getTime() });
+      // المنبه بيتظبط على اللحظة الحقيقية، مش على ساعة العرض
+      const un = t => t.getTime() - zoneShift() * 60000;
+      if (times && times[p.key]) out.push({ name: p.name, at: un(times[p.key]) });
+      if (tomorrow && tomorrow[p.key]) out.push({ name: p.name, at: un(tomorrow[p.key]) });
     }
     if (out.length) {
       try { if (window.AthanNative.setVoice) window.AthanNative.setVoice(settings.voice); } catch {}
@@ -337,6 +351,100 @@ function fillSettings() {
   fillOffsets();
 }
 
+/* ---------- الدولة والمدينة ---------- */
+function fillCountrySelect() {
+  const cs = $('#country-select');
+  if (!cs) return;
+  cs.innerHTML = '<option value="auto">تلقائي — موقع الجهاز</option>' +
+    COUNTRIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  cs.value = findCountry(settings.country) ? settings.country : 'auto';
+  fillCitySelect(cs.value);
+}
+
+function fillCitySelect(countryId) {
+  const citySel = $('#city-select');
+  if (!citySel) return;
+  const c = findCountry(countryId);
+  if (!c) {
+    citySel.innerHTML = '<option>موقعك الحالي</option>';
+    citySel.disabled = true;
+    return;
+  }
+  citySel.disabled = false;
+  citySel.innerHTML = c.cities.map((city, i) => `<option value="${i}">${city[0]}</option>`).join('');
+  const idx = Math.min(Math.max(0, Number(settings.city || 0)), c.cities.length - 1);
+  citySel.value = String(idx);
+}
+
+function applyCity(countryId, cityIdx) {
+  const c = findCountry(countryId);
+  if (!c) {
+    set('country', 'auto');
+    set('tzZone', '');
+    applyZone();
+    return;
+  }
+  const i = Math.min(Math.max(0, Number(cityIdx) || 0), c.cities.length - 1);
+  const city = c.cities[i];
+  set('lat', Number(city[1]));
+  set('lng', Number(city[2]));
+  set('place', city[0] + ' — ' + c.name);
+  set('method', c.method);
+  set('tzZone', cityZone(c, city));
+  set('country', c.id);
+  set('city', String(i));
+  applyZone();
+  toast('المواقيت اتحسبت على ' + city[0] + ' — ' + c.name);
+}
+
+/* ---------- المنطقة الزمنية: التوقيت الصيفي وفرق جرينتش ---------- */
+function fmtOffset(min) {
+  const sign = min < 0 ? '−' : '+';
+  const a = Math.abs(Math.round(min));
+  const h = Math.floor(a / 60), m = a % 60;
+  return `UTC${sign}${h}${m ? ':' + String(m).padStart(2, '0') : ''}`;
+}
+
+function paintZone() {
+  $$('#dst-seg button').forEach(b => b.classList.toggle('is-on', b.dataset.dst === (settings.dstMode || 'auto')));
+  $$('#tz-seg button').forEach(b => b.classList.toggle('is-on', b.dataset.tzmode === (settings.tzMode || 'auto')));
+  const list = $('#tz-list');
+  if (list) list.hidden = settings.tzMode !== 'manual';
+  const val = $('#tz-val');
+  if (val) val.textContent = fmtOffset(settings.tzMode === 'manual' ? Number(settings.tzOffset || 0) : targetOffsetMin(settings));
+  const hint = $('#tz-hint');
+  if (hint) {
+    const dev = deviceOffsetMin(), tgt = targetOffsetMin(settings);
+    if (settings.tzMode === 'manual') {
+      hint.textContent = `المواقيت بتتعرض على ${fmtOffset(tgt)} — الموبايل دلوقتى على ${fmtOffset(dev)}.`;
+    } else if (settings.dstMode === 'off') {
+      hint.textContent = `التوقيت الصيفي مقفول: بنعرض على التوقيت الشتوي ${fmtOffset(tgt)}${tgt !== dev ? ' (الموبايل على ' + fmtOffset(dev) + ')' : ''}.`;
+    } else if (settings.tzZone) {
+      hint.textContent = `المواقيت بتتعرض بتوقيت ${settings.place || settings.tzZone} (${fmtOffset(tgt)}).`;
+    } else {
+      hint.textContent = `المواقيت بتتعرض بتوقيت الموبايل (${fmtOffset(dev)}).`;
+    }
+  }
+}
+
+function applyZone() {
+  setZoneShift(zoneShiftFor(settings));
+  cache.key = '';
+  paintZone();
+  renderPrayer();
+  try { renderTables(); } catch {}
+  forceNativeSync();
+}
+
+function changeTzOffset(delta) {
+  const cur = Math.round(Number(settings.tzOffset || 0) / 30) * 30 + delta * 30;
+  const v = Math.max(-720, Math.min(840, cur));
+  if (v === Number(settings.tzOffset || 0)) return;
+  set('tzOffset', v);
+  applyZone();
+  toast('فرق التوقيت: ' + fmtOffset(v));
+}
+
 /* ---------- تعديل مواقيت كل صلاة ---------- */
 const OFF_LABEL = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
 
@@ -411,6 +519,46 @@ function wireSettings() {
   });
   const offReset = $('#offsets-reset');
   if (offReset) offReset.addEventListener('click', resetOffsets);
+
+  const cSel = $('#country-select');
+  if (cSel) cSel.addEventListener('change', e => {
+    if (e.target.value === 'auto') {
+      set('country', 'auto');
+      set('tzZone', '');
+      fillCitySelect('auto');
+      useMyLocation();
+      return;
+    }
+    fillCitySelect(e.target.value);
+    applyCity(e.target.value, $('#city-select').value);
+  });
+  const citySel = $('#city-select');
+  if (citySel) citySel.addEventListener('change', e => {
+    applyCity(settings.country, e.target.value);
+  });
+
+  const dstSeg = $('#dst-seg');
+  if (dstSeg) dstSeg.addEventListener('click', e => {
+    const b = e.target.closest('button[data-dst]');
+    if (!b) return;
+    set('dstMode', b.dataset.dst);
+    applyZone();
+    toast(b.dataset.dst === 'off' ? 'التوقيت الصيفي مقفول' : 'التوقيت الصيفي تلقائي');
+  });
+  const tzSeg = $('#tz-seg');
+  if (tzSeg) tzSeg.addEventListener('click', e => {
+    const b = e.target.closest('button[data-tzmode]');
+    if (!b) return;
+    set('tzMode', b.dataset.tzmode);
+    applyZone();
+    toast(b.dataset.tzmode === 'manual' ? 'فرق التوقيت يدوي' : 'فرق التوقيت تلقائي');
+  });
+  const tzList = $('#tz-list');
+  if (tzList) tzList.addEventListener('click', e => {
+    const b = e.target.closest('button[data-tz]');
+    if (!b) return;
+    changeTzOffset(Number(b.dataset.tz));
+  });
   $('#toggle-adhan').addEventListener('click', () => {
     set('adhanOn', !settings.adhanOn);
     $('#toggle-adhan').setAttribute('aria-checked', String(!!settings.adhanOn));
@@ -522,6 +670,7 @@ function showInstallCard() {
 async function boot() {
   fillSettings();
   wireSettings();
+  fillCountrySelect();
   wireNav();
   renderPrayer();
   setInterval(tick, 1000);
@@ -549,6 +698,7 @@ async function boot() {
 }
 
 document.addEventListener('setting', e => {
+  if (['tzMode', 'tzOffset', 'dstMode'].includes(e.detail.key)) { applyZone(); return; }
   if (['method', 'madhab', 'lat', 'lng', 'offsets'].includes(e.detail.key)) {
     renderPrayer();
     forceNativeSync();

@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/app.css?v=36">
+<link rel="stylesheet" href="./css/app.css?v=38">
 </head>
 <body>
 <div class="app">
@@ -208,6 +208,17 @@
       <h2>الإعدادات</h2>
 
       <div class="field">
+        <label for="country-select">الدولة</label>
+        <select id="country-select"></select>
+      </div>
+
+      <div class="field">
+        <label for="city-select">المدينة / المنطقة</label>
+        <select id="city-select"></select>
+        <p class="field-hint">اختار بلدك ومدينتك، والمواقيت وطريقة الحساب وفرق التوقيت كلهم بيتظبطوا عليها. «تلقائي» بياخد موقعك من الجهاز.</p>
+      </div>
+
+      <div class="field">
         <label for="method-select">طريقة حساب المواقيت</label>
         <select id="method-select"></select>
       </div>
@@ -218,6 +229,34 @@
           <button data-madhab="1" class="is-on">الشافعي</button>
           <button data-madhab="2">الحنفي</button>
         </div>
+      </div>
+
+      <div class="field">
+        <label>التوقيت الصيفي</label>
+        <div class="segmented" id="dst-seg">
+          <button data-dst="auto" class="is-on">تلقائي</button>
+          <button data-dst="off">مقفول</button>
+        </div>
+        <p class="field-hint">لو قافله، المواقيت بتتحسب على التوقيت الشتوي بتاع البلد، حتى لو الموبايل حوّل للتوقيت الصيفي لوحده.</p>
+      </div>
+
+      <div class="field">
+        <label>فرق التوقيت عن جرينتش</label>
+        <div class="segmented" id="tz-seg">
+          <button data-tzmode="auto" class="is-on">تلقائي</button>
+          <button data-tzmode="manual">يدوي</button>
+        </div>
+        <div class="offsets-list" id="tz-list" hidden>
+          <div class="off-row">
+            <span class="off-name">UTC</span>
+            <div class="off-ctrl">
+              <button class="off-btn" data-tz="-1" aria-label="قلّل نص ساعة">−</button>
+              <span class="off-val" id="tz-val">+2</span>
+              <button class="off-btn" data-tz="1" aria-label="زوّد نص ساعة">+</button>
+            </div>
+          </div>
+        </div>
+        <p class="field-hint" id="tz-hint">المواقيت بتتعرض بتوقيت الموبايل.</p>
       </div>
 
       <div class="field">
@@ -266,6 +305,6 @@
   </div>
 
 </div>
-<script type="module" src="./js/app.js?v=36"></script>
+<script type="module" src="./js/app.js?v=38"></script>
 </body>
 </html>

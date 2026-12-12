@@ -13,6 +13,13 @@ export const DEFAULTS = {
   reciter: 'minshawi',
   // تعديل كل صلاة بالدقايق: موجب = تأخير، سالب = تقديم
   offsets: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+  // المنطقة الزمنية: تلقائي من الموبايل، أو يدوي، والتوقيت الصيفي يتقفل
+  tzZone: '',          // منطقة IANA للمدينة المختارة ('' = منطقة الموبايل)
+  country: 'auto',     // الدولة المختارة من القايمة
+  city: '0',           // ترتيب المدينة جوّه الدولة
+  tzMode: 'auto',      // 'auto' | 'manual'
+  tzOffset: 120,       // دقايق شرق جرينتش لما يكون يدوي (120 = UTC+2)
+  dstMode: 'auto',     // 'auto' | 'off'
 };
 
 export const OFFSET_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -43,6 +50,11 @@ settings.offsets = OFFSET_KEYS.reduce((acc, k) => {
   acc[k] = Math.max(-OFFSET_LIMIT, Math.min(OFFSET_LIMIT, isFinite(v) ? Math.round(v) : 0));
   return acc;
 }, {});
+
+// فرق التوقيت اليدوي في حدود المنطق (-12:00 … +14:00) وعلى نص ساعة
+settings.tzOffset = Math.max(-720, Math.min(840, Math.round(Number(settings.tzOffset || 0) / 30) * 30));
+if (settings.tzMode !== 'manual') settings.tzMode = 'auto';
+if (settings.dstMode !== 'off') settings.dstMode = 'auto';
 
 // لو الصوت المحفوظ اتشال من القايمة، نرجّعه لأول صوت بدل ما يبقى فاضي
 if (!VOICES.some(v => v.id === settings.voice)) {
