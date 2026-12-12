@@ -72,15 +72,21 @@ function paintTimesList(times, nx) {
   const ul = $('#times-list');
   if (!ul) return;
   const nxKey = nx && nx.today ? nx.prayer.key : null;
-  ul.innerHTML = PRAYERS.map(p => {
+  const rows = PRAYERS.map(p => {
     const t = times[p.key];
     if (!t) return '';
     const cls = 't-row' + (p.notPrayer ? ' is-sunrise' : '') + (p.key === nxKey ? ' is-next' : '');
     const off = (settings.offsets || {})[p.key] || 0;
     const badge = off ? '<i class="t-off">' + (off > 0 ? '+' : '−') + Math.abs(off) + '</i>' : '';
-    return `<li class="${cls}"><span class="t-name">${p.name}</span>`
+    const current = p.key === nxKey ? ' aria-current="true"' : '';
+    return `<li class="${cls}"${current}><span class="t-name">${p.name}</span>`
       + `<span class="t-time">${formatTime(t)}${badge}</span></li>`;
   }).join('');
+  const nextDay = nx && !nx.today && nx.at
+    ? `<li class="t-row is-next" aria-current="true"><span class="t-name">${nx.prayer.name} غدًا</span>`
+      + `<span class="t-time">${formatTime(nx.at)}</span></li>`
+    : '';
+  ul.innerHTML = rows + nextDay;
 }
 
 /* ---------- سحب: الرئيسية ← الأسبوع ← الشهر ---------- */
@@ -223,7 +229,7 @@ function tick() {
   if (tableDay && tableDay !== now.toDateString()) renderTables();
   const nx = nextPrayer(times, tomorrow, now);
   paintCountdown(nx, now);
-  const key = nx.prayer.key + '@' + nx.at.toISOString();
+  const key = nx.prayer.key + '@' + nx.at.toISOString() + ':' + nx.today;
   if (shownNext && shownNext !== key) { shownNext = key; renderPrayer(); return; }
   shownNext = key;
 
