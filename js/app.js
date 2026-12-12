@@ -339,14 +339,18 @@ function rememberPreview(on) {
   try { localStorage.setItem(PREVIEW_KEY, on ? '1' : '0'); } catch {}
 }
 function suspendWebPreview() {
+  if (typeof window.AthanNative?.togglePreview === 'function') return;
   previewRestorePending = true;
   stopAdhanPreview();
 }
 function restoreAdhanPreview() {
-  if (document.hidden || !document.hasFocus()) return;
   if (typeof window.AthanNative?.togglePreview === 'function') {
+    // Native owns the state; boot can run before WebView reports DOM focus.
     window.AthanNative.syncPreview?.();
-  } else if (previewRestorePending) {
+    return;
+  }
+  if (document.hidden || !document.hasFocus()) return;
+  if (previewRestorePending) {
     previewRestorePending = false;
     if (previewWanted && !adhanPreview) startWebPreview();
   }
@@ -846,9 +850,9 @@ async function boot() {
   });
 
   // WebView may retain its document when Android returns to the Activity.
-  window.__athanStopPreview = stopAdhanPreview;
+  window.__athanStopPreview = suspendWebPreview;
   window.__athanNativePreviewState = active => {
-    paintAdhanPreview(active === true && !document.hidden);
+    paintAdhanPreview(active === true);
   };
   const version = $('#athan-version');
   if (version && typeof window.AthanNative?.getAppVersion === 'function') {

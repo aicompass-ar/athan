@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المؤذن">
-<link rel="stylesheet" href="./css/fonts.css?v=60">
-<link rel="stylesheet" href="./css/app.css?v=60">
+<link rel="stylesheet" href="./css/fonts.css?v=61">
+<link rel="stylesheet" href="./css/app.css?v=61">
 </head>
 <body>
 <div class="app">
@@ -211,7 +211,7 @@
     <div class="sheet-body" role="dialog" aria-label="الإعدادات">
       <div class="sheet-handle"></div>
       <h2>الإعدادات</h2>
-      <p class="field-hint" id="athan-version">واجهة 60</p>
+      <p class="field-hint" id="athan-version">واجهة 61</p>
 
       <div class="field">
         <label for="month-calendar">تقويم جدول الشهر</label>
@@ -344,7 +344,7 @@
 <script>
 (function () {
   if (!('serviceWorker' in navigator)) return;
-  var build = 'athan-shell-v60';
+  var build = 'athan-shell-v61';
   var refreshing = false;
   function checkController() {
     var worker = navigator.serviceWorker.controller;
@@ -376,6 +376,6 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) update(); });
 })();
 </script>
-<script type="module" src="./js/app.js?v=60"></script>
+<script type="module" src="./js/app.js?v=61"></script>
 </body>
 </html>
