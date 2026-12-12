@@ -72,7 +72,7 @@ function paintTimesList(times, nx) {
   const ul = $('#times-list');
   if (!ul) return;
   const nxKey = nx && nx.today ? nx.prayer.key : null;
-  const rows = PRAYERS.map(p => {
+  ul.innerHTML = PRAYERS.map(p => {
     const t = times[p.key];
     if (!t) return '';
     const cls = 't-row' + (p.notPrayer ? ' is-sunrise' : '') + (p.key === nxKey ? ' is-next' : '');
@@ -82,11 +82,6 @@ function paintTimesList(times, nx) {
     return `<li class="${cls}"${current}><span class="t-name">${p.name}</span>`
       + `<span class="t-time">${formatTime(t)}${badge}</span></li>`;
   }).join('');
-  const nextDay = nx && !nx.today && nx.at
-    ? `<li class="t-row is-next" aria-current="true"><span class="t-name">${nx.prayer.name} غدًا</span>`
-      + `<span class="t-time">${formatTime(nx.at)}</span></li>`
-    : '';
-  ul.innerHTML = rows + nextDay;
 }
 
 /* ---------- سحب: الرئيسية ← الأسبوع ← الشهر ---------- */
