@@ -306,6 +306,10 @@ function checkAdhan(times, now) {
       // Don't play a second copy in the WebView when Android owns this alarm.
       const realAt = at.getTime() - zoneShift() * 60000;
       if (window.AthanNative?.handlesScheduledAdhan?.(realAt)) continue;
+      if (typeof window.AthanNative?.playScheduledFallback === 'function') {
+        window.AthanNative.playScheduledFallback(p.name, realAt);
+        continue;
+      }
       playAdhan(p);
     }
   }
@@ -823,7 +827,7 @@ async function boot() {
   setZoneShift(zoneShiftFor(settings));
   bootAt = shiftedNow().getTime();      // أي صلاة وقتها عدّى قبل كده مش هترنّ تاني
   syncScheduledAdhanSwitch();
-  pushVolumeToNative();                  // نوصل مستوى الصوت للمنبه في أندرويد
+  pushVolumeToNative();                  // نوصل مستوى صوت التجربة لأندرويد
   fillSettings();
   wireSettings();
   fillCountrySelect();
@@ -840,6 +844,12 @@ async function boot() {
   window.__athanNativePreviewState = active => {
     paintAdhanPreview(active === true);
   };
+  if (typeof window.AthanNative?.playScheduledFallback === 'function') {
+    $('#volume-label').textContent = 'مستوى صوت تجربة الأذان';
+    $('#adhan-volume-hint').textContent = 'الأذان في ميعاده بيتبع مستوى صوت الرنين. في الصامت أو الاهتزاز مش هيطلع صوت.';
+  } else if (inNativeApp()) {
+    $('#adhan-volume-hint').textContent = 'بيتحكم في الأذان نفسه وفي «جرّب الأذان». حدّث التطبيق لو عايز الأذان في ميعاده يتبع صوت الرنين.';
+  }
   const version = $('#athan-version');
   if (version && typeof window.AthanNative?.getAppVersion === 'function') {
     version.textContent = 'أندرويد ' + window.AthanNative.getAppVersion() + ' · ' + version.textContent;

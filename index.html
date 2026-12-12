@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المؤذن">
-<link rel="stylesheet" href="./css/fonts.css?v=63">
-<link rel="stylesheet" href="./css/app.css?v=63">
+<link rel="stylesheet" href="./css/fonts.css?v=64">
+<link rel="stylesheet" href="./css/app.css?v=64">
 </head>
 <body>
 <div class="app">
@@ -211,7 +211,7 @@
     <div class="sheet-body" role="dialog" aria-label="الإعدادات">
       <div class="sheet-handle"></div>
       <h2>الإعدادات</h2>
-      <p class="field-hint" id="athan-version">واجهة 63</p>
+      <p class="field-hint" id="athan-version">واجهة 64</p>
 
       <div class="field">
         <label for="month-calendar">تقويم جدول الشهر</label>
@@ -297,14 +297,14 @@
       </div>
 
       <div class="field">
-        <label for="volume-range">مستوى صوت الأذان</label>
+        <label id="volume-label" for="volume-range">مستوى صوت الأذان</label>
         <div class="vol-row">
           <button class="off-btn" id="vol-down" type="button" aria-label="قلّل الصوت">−</button>
           <input type="range" id="volume-range" min="0" max="100" step="5" value="100" aria-label="مستوى الصوت">
           <button class="off-btn" id="vol-up" type="button" aria-label="زوّد الصوت">+</button>
           <span class="vol-val" id="vol-val">100%</span>
         </div>
-        <p class="field-hint">بيتحكم في الأذان نفسه (وفي «جرّب الأذان»). التلاوات وتسجيلات الأذكار صوتها من أزرار الموبايل. ولو الموبايل على الصامت، الأذان مش هيرن.</p>
+        <p class="field-hint" id="adhan-volume-hint">بيتحكم في الأذان المسموع من الصفحة وفي «جرّب الأذان».</p>
       </div>
 
       <div class="field row">
@@ -344,7 +344,7 @@
 <script>
 (function () {
   if (!('serviceWorker' in navigator)) return;
-  var build = 'athan-shell-v63';
+  var build = 'athan-shell-v64';
   var refreshing = false;
   function checkController() {
     var worker = navigator.serviceWorker.controller;
@@ -376,6 +376,6 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) update(); });
 })();
 </script>
-<script type="module" src="./js/app.js?v=63"></script>
+<script type="module" src="./js/app.js?v=64"></script>
 </body>
 </html>
