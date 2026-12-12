@@ -327,9 +327,18 @@ function stopAdhanPreview() {
   paintAdhanPreview(false);
 }
 
+function stopAllAdhanPreviews() {
+  stopAdhanPreview();
+  if (typeof window.AthanNative?.stopPreview === 'function') window.AthanNative.stopPreview();
+}
+
 function toggleAdhanPreview() {
   if (adhanPreview) { stopAdhanPreview(); return; }
   if (document.hidden || !document.hasFocus()) return;
+  if (typeof window.AthanNative?.togglePreview === 'function') {
+    window.AthanNative.togglePreview(voice().id, Math.round(volumeLevel() * 100));
+    return;
+  }
   const preview = applyVolume(new Audio(voice().file));
   adhanPreview = preview;
   paintAdhanPreview(true);
@@ -637,7 +646,7 @@ function wireSettings() {
     closeSheet('sheet-settings'); closeSheet('sheet-reciters');
   }));
   const speak = $('#speak-next');
-  if (speak) speak.addEventListener('click', toggleAdhanPreview);
+  if (speak) speak.addEventListener('click', e => { if (e.isTrusted) toggleAdhanPreview(); });
   $('#method-select').addEventListener('change', e => { set('method', e.target.value); renderPrayer(); toast('تم تغيير طريقة الحساب'); });
   $('#voice-select').addEventListener('change', e => {
     set('voice', e.target.value);
@@ -708,7 +717,7 @@ function wireSettings() {
     set('notify', next);
     $('#toggle-notify').setAttribute('aria-checked', String(!!next));
   });
-  $('#test-adhan').addEventListener('click', toggleAdhanPreview);
+  $('#test-adhan').addEventListener('click', e => { if (e.isTrusted) toggleAdhanPreview(); });
   $('#use-location').addEventListener('click', useMyLocation);
 }
 
@@ -806,17 +815,25 @@ async function boot() {
   renderPrayer();
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => {
-    stopAdhanPreview();
+    stopAllAdhanPreviews();
     if (!document.hidden) { renderPrayer(); tick(); }
   });
 
   // WebView may retain its document when Android returns to the Activity.
   window.__athanStopPreview = stopAdhanPreview;
-  for (const event of ['blur', 'focus', 'pagehide', 'pageshow']) {
-    window.addEventListener(event, stopAdhanPreview);
+  window.__athanNativePreviewState = active => {
+    if (active && (document.hidden || !document.hasFocus())) { stopAllAdhanPreviews(); return; }
+    paintAdhanPreview(active === true);
+  };
+  const version = $('#athan-version');
+  if (version && typeof window.AthanNative?.getAppVersion === 'function') {
+    version.textContent = 'أندرويد ' + window.AthanNative.getAppVersion() + ' · ' + version.textContent;
   }
-  document.addEventListener('freeze', stopAdhanPreview);
-  document.addEventListener('resume', stopAdhanPreview);
+  for (const event of ['blur', 'focus', 'pagehide', 'pageshow']) {
+    window.addEventListener(event, stopAllAdhanPreviews);
+  }
+  document.addEventListener('freeze', stopAllAdhanPreviews);
+  document.addEventListener('resume', stopAllAdhanPreviews);
   document.addEventListener('pointerdown', e => {
     if (!e.target.closest('#speak-next, #test-adhan')) unlockAudio();
   }, { once: true });
