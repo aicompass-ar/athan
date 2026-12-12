@@ -124,7 +124,6 @@ function fmtDur(sec) {
 function renderRare() {
   const box = $('#rare-strip');
   if (!box || !rare.length) return;
-  $('#rare-block').hidden = false;
   box.innerHTML = '';
   rare.forEach((e, i) => {
     const b = document.createElement('button');

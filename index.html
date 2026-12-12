@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/app.css?v=20">
+<link rel="stylesheet" href="./css/app.css?v=21">
 </head>
 <body>
 <div class="app">
@@ -79,14 +79,16 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <input id="surah-search" type="search" inputmode="search" placeholder="ابحث عن سورة" autocomplete="off">
       </div>
-      <section class="rare-block" id="rare-block" hidden>
-        <div class="rare-head">
-          <h2>تلاوات نادرة ومميزة</h2>
-          <span class="rare-sub">تسجيلات إذاعية وختمات قديمة</span>
-        </div>
-        <div class="rare-strip" id="rare-strip"></div>
-      </section>
       <ul class="surah-list" id="surah-list"></ul>
+    </section>
+
+    <!-- ============ تلاوات نادرة ومميزة ============ -->
+    <section class="screen" data-screen="rare">
+      <header class="topbar">
+        <div class="brand"><h1>تلاوات نادرة</h1></div>
+      </header>
+      <p class="rare-sub">تسجيلات إذاعية وختمات قديمة بصوت كبار القرّاء</p>
+      <div class="rare-list" id="rare-strip"></div>
     </section>
 
     <!-- ============ الأذكار ============ -->
@@ -169,6 +171,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5V5.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 20.5A2.5 2.5 0 0 1 7.5 18H19v3H7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
       <span>القرآن</span>
     </button>
+    <button class="tab" data-go="rare">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 18v3.2M8.6 21.2h6.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="19.5" cy="5" r="1.4" fill="currentColor"/></svg>
+      <span>تلاوات نادرة</span>
+    </button>
     <button class="tab" data-go="adhkar">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
       <span>الأذكار</span>
@@ -234,6 +240,6 @@
   </div>
 
 </div>
-<script type="module" src="./js/app.js?v=20"></script>
+<script type="module" src="./js/app.js?v=21"></script>
 </body>
 </html>
