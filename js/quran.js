@@ -36,6 +36,7 @@ export async function initQuran() {
   [surahs, reciters] = await Promise.all([loadJSON('./data/surahs.json'), loadJSON('./data/reciters.json')]);
   loadDownloaded();
   try { resume = JSON.parse(localStorage.getItem(RKEY) || 'null'); } catch { resume = null; }
+  setupMediaSession();
   renderReciters();
   renderSurahs('');
   $('#reciter-name').textContent = reciter().short;
@@ -67,24 +68,7 @@ async function restoreLast() {
   if (!resume || !resume.surah) return;
   const s = surahByN(resume.surah);
   if (!s) return;
-  if (!audio) {
-    audio = new Audio();
-    audio.preload = 'metadata';
-    audio.addEventListener('ended', onEnded);
-    audio.addEventListener('timeupdate', paintProgress);
-    audio.addEventListener('timeupdate', saveResume);
-    audio.addEventListener('loadedmetadata', () => {
-      if (pendingSeek && audio.duration > pendingSeek + 10) audio.currentTime = pendingSeek;
-      pendingSeek = 0;
-    });
-    audio.addEventListener('timeupdate', saveResume);
-    audio.addEventListener('loadedmetadata', () => {
-      if (pendingSeek && audio.duration > pendingSeek + 10) audio.currentTime = pendingSeek;
-      pendingSeek = 0;
-      paintProgress();
-    });
-    audio.addEventListener('error', () => toast('تعذّر تشغيل السورة. جرّب تاني أو غيّر القارئ.'));
-  }
+  ensureAudio();
   currentSurah = s;
   pendingSeek = resume.time;
   $('#player').hidden = false;
@@ -156,22 +140,82 @@ async function srcFor(n) {
   return url;
 }
 
+
+/* ---------- عنصر الصوت الوحيد للتلاوة ---------- */
+function ensureAudio() {
+  if (audio) return audio;
+  audio = new Audio();
+  audio.preload = 'metadata';
+  audio.setAttribute('playsinline', '');
+  audio.setAttribute('webkit-playsinline', '');
+  document.body.appendChild(audio);   // مربوط في الصفحة عشان يكمّل شغّال في الخلفية
+  audio.addEventListener('ended', onEnded);
+  audio.addEventListener('timeupdate', paintProgress);
+  audio.addEventListener('timeupdate', saveResume);
+  audio.addEventListener('timeupdate', syncPositionState);
+  audio.addEventListener('loadedmetadata', onMeta);
+  audio.addEventListener('play', () => setPlaybackState('playing'));
+  audio.addEventListener('pause', () => setPlaybackState('paused'));
+  audio.addEventListener('error', () => toast('تعذّر تشغيل السورة. جرّب تاني أو غيّر القارئ.'));
+  return audio;
+}
+
+function onMeta() {
+  if (pendingSeek && audio.duration > pendingSeek + 10) audio.currentTime = pendingSeek;
+  pendingSeek = 0;
+  paintProgress();
+  syncPositionState();
+}
+
+function setPlaybackState(state) {
+  try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = state; } catch {}
+}
+
+function syncPositionState() {
+  if (!('mediaSession' in navigator) || !audio || !isFinite(audio.duration) || !audio.duration) return;
+  try {
+    navigator.mediaSession.setPositionState({
+      duration: audio.duration,
+      playbackRate: audio.playbackRate || 1,
+      position: Math.min(audio.currentTime, audio.duration),
+    });
+  } catch {}
+}
+
+/* أزرار شاشة القفل والإشعارات — تتسجّل مرة واحدة */
+function setupMediaSession() {
+  if (!('mediaSession' in navigator)) return;
+  const ms = navigator.mediaSession;
+  const set = (name, fn) => { try { ms.setActionHandler(name, fn); } catch {} };
+  set('play', () => { if (audio) { soloPlay(audio); audio.play().catch(() => {}); } });
+  set('pause', () => { if (audio) audio.pause(); });
+  set('nexttrack', () => step(1));
+  set('previoustrack', () => step(-1));
+  set('seekbackward', () => { if (audio) audio.currentTime = Math.max(0, audio.currentTime - 10); });
+  set('seekforward', () => { if (audio) audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 30); });
+  set('seekto', e => { if (audio && e.seekTime != null) audio.currentTime = e.seekTime; });
+  set('stop', () => { if (audio) { audio.pause(); } });
+}
+
+function updateMetadata() {
+  if (!('mediaSession' in navigator) || !currentSurah) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: 'سورة ' + currentSurah.name,
+      artist: reciter().name,
+      album: 'القرآن الكريم',
+      artwork: [
+        { src: './icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: './icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+      ],
+    });
+  } catch {}
+}
+
 export async function playSurah(n, keepPlaying = false) {
   const s = surahByN(n);
   if (!s) return;
-  if (!audio) {
-    audio = new Audio();
-    audio.preload = 'metadata';
-    audio.addEventListener('ended', onEnded);
-    audio.addEventListener('timeupdate', paintProgress);
-    audio.addEventListener('timeupdate', saveResume);
-    audio.addEventListener('loadedmetadata', () => {
-      if (pendingSeek && audio.duration > pendingSeek + 10) audio.currentTime = pendingSeek;
-      pendingSeek = 0;
-    });
-    audio.addEventListener('loadedmetadata', paintProgress);
-    audio.addEventListener('error', () => toast('تعذّر تشغيل السورة. جرّب تاني أو غيّر القارئ.'));
-  }
+  ensureAudio();
   const sameSurah = currentSurah && currentSurah.n === s.n;
   if (!sameSurah) {
     pendingSeek = (resume && resume.surah === s.n && resume.time > 5) ? resume.time : 0;
@@ -196,16 +240,8 @@ export async function playSurah(n, keepPlaying = false) {
   }
   paintDownloadState();
   paintProgress();
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: 'سورة ' + s.name, artist: reciter().name, album: 'القرآن الكريم',
-      artwork: [{ src: './icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
-    });
-    navigator.mediaSession.setActionHandler('play', () => audio.play());
-    navigator.mediaSession.setActionHandler('pause', () => audio.pause());
-    navigator.mediaSession.setActionHandler('nexttrack', () => step(1));
-    navigator.mediaSession.setActionHandler('previoustrack', () => step(-1));
-  }
+  updateMetadata();
+  syncPositionState();
   const active = document.querySelector(`[data-screen="quran"]`);
   if (active && active.classList.contains('is-active')) markActiveRow();
 }
