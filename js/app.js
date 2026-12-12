@@ -329,7 +329,7 @@ function stopAdhanPreview() {
 
 function toggleAdhanPreview() {
   if (adhanPreview) { stopAdhanPreview(); return; }
-  if (document.hidden) return;
+  if (document.hidden || !document.hasFocus()) return;
   const preview = applyVolume(new Audio(voice().file));
   adhanPreview = preview;
   paintAdhanPreview(true);
@@ -806,11 +806,17 @@ async function boot() {
   renderPrayer();
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopAdhanPreview();
-    else { renderPrayer(); tick(); }
+    stopAdhanPreview();
+    if (!document.hidden) { renderPrayer(); tick(); }
   });
 
-  window.addEventListener('pagehide', stopAdhanPreview);
+  // WebView may retain its document when Android returns to the Activity.
+  window.__athanStopPreview = stopAdhanPreview;
+  for (const event of ['blur', 'focus', 'pagehide', 'pageshow']) {
+    window.addEventListener(event, stopAdhanPreview);
+  }
+  document.addEventListener('freeze', stopAdhanPreview);
+  document.addEventListener('resume', stopAdhanPreview);
   document.addEventListener('pointerdown', e => {
     if (!e.target.closest('#speak-next, #test-adhan')) unlockAudio();
   }, { once: true });
