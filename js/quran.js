@@ -14,6 +14,8 @@ let downloaded = new Set();
 let loading = false;
 let resume = null;          // { surah, time }
 let lastSave = 0;
+let switching = false;      // بنبدّل سورة: ممنوع نبلّغ النظام إن ده "وقف"
+let prefetch = { n: 0, src: null, reciter: '' };
 
 const ICON_PLAY = '<path d="M8 5.5v13l11-6.5L8 5.5Z" fill="currentColor"/>';
 const ICON_PAUSE = '<rect x="7" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/>';
@@ -155,7 +157,17 @@ function ensureAudio() {
   audio.addEventListener('timeupdate', syncPositionState);
   audio.addEventListener('loadedmetadata', onMeta);
   audio.addEventListener('play', () => setPlaybackState('playing'));
-  audio.addEventListener('pause', () => setPlaybackState('paused'));
+  audio.addEventListener('pause', () => {
+    // لو ده مجرد نهاية سورة أو تغيير مصدر، متقولش للنظام "اتوقف"
+    if (switching) return;
+    setPlaybackState('paused');
+  });
+  audio.addEventListener('playing', () => {
+    switching = false;
+    setPlaybackState('playing');
+    updateMetadata();
+    syncPositionState();
+  });
   audio.addEventListener('error', () => toast('تعذّر تشغيل السورة. جرّب تاني أو غيّر القارئ.'));
   return audio;
 }
@@ -227,12 +239,14 @@ export async function playSurah(n, keepPlaying = false) {
   $('#player-surah').textContent = `${s.n}. سورة ${s.name}`;
   $('#player-reciter').textContent = reciter().name;
   $('#player-toggle').disabled = true;
+  switching = true;
   try {
     audio.src = await srcFor(n);
     audio.loop = repeatOne;
     await audio.play();
     paintPlaying(true);
   } catch (err) {
+    switching = false;
     paintPlaying(false);
     toast('محتاج نت عشان تشغّل السورة');
   } finally {
@@ -242,6 +256,8 @@ export async function playSurah(n, keepPlaying = false) {
   paintProgress();
   updateMetadata();
   syncPositionState();
+  setPlaybackState('playing');
+  schedulePrefetch(n >= 114 ? 1 : n + 1);
   const active = document.querySelector(`[data-screen="quran"]`);
   if (active && active.classList.contains('is-active')) markActiveRow();
 }
@@ -269,9 +285,40 @@ function step(dir) {
   playSurah(n);
 }
 
+function schedulePrefetch(n) {
+  const s = surahByN(n);
+  if (!s) return;
+  const r = reciter().id;
+  srcFor(n).then(src => { prefetch = { n, src, reciter: r }; }).catch(() => {});
+}
+
+/* الانتقال لسورة تانية من غير أي انتظار: المصدر جاهز، والميتاداتا بتتغيّر قبل src */
+function autoAdvance() {
+  const n = !currentSurah ? 1 : (currentSurah.n >= 114 ? 1 : currentSurah.n + 1);
+  const s = surahByN(n);
+  if (!s) return;
+  const r = reciter().id;
+  const ready = (prefetch.n === n && prefetch.reciter === r) ? prefetch.src : null;
+
+  switching = true;
+  currentSurah = s;
+  updateMetadata();                       // قبل ما نغيّر المصدر
+  $('#player').hidden = false;
+  document.body.classList.add('has-player');
+  $('#player-surah').textContent = `${s.n}. سورة ${s.name}`;
+  $('#player-reciter').textContent = reciter().name;
+  audio.loop = false;
+  audio.src = ready || surahUrl(n);       // مفيش await هنا
+  const p = audio.play();
+  if (p && p.catch) p.catch(() => { switching = false; paintPlaying(false); });
+  paintPlaying(true);
+  paintDownloadState();
+  schedulePrefetch(n >= 114 ? 1 : n + 1);
+}
+
 function onEnded() {
   if (repeatOne) { audio.currentTime = 0; audio.play(); return; }
-  step(1);
+  autoAdvance();
 }
 
 function toggleRepeat() {
