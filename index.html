@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/app.css?v=31">
+<link rel="stylesheet" href="./css/app.css?v=35">
 </head>
 <body>
 <div class="app">
@@ -55,36 +55,10 @@
             <div class="mihrab-body">
               <p class="hijri-date" id="date-line">—</p>
               <p class="greg-date" id="tz-line"></p>
-              <div class="next-block">
-                <span class="hero-label">الصلاة القادمة</span>
-                <div class="next-row"><strong id="next-name">—</strong><span class="next-time" id="next-time">—</span></div>
-                <div class="countdown" id="countdown">—</div>
-                <div class="next-meta"><span id="next-in">—</span><span class="sep">·</span><span id="hero-live">—</span></div>
-              </div>
-              <div class="hero-track"><span id="hero-progress"></span></div>
             </div>
           </div>
 
-          <div class="compass" id="compass">
-            <div class="compass-rose" id="compass-rose">
-              <span class="cardinal n">ش</span>
-              <span class="cardinal e">ق</span>
-              <span class="cardinal s">ج</span>
-              <span class="cardinal w">غ</span>
-            </div>
-            <div class="qibla-arrow" id="qibla-arrow">
-              <svg viewBox="0 0 24 44" aria-hidden="true">
-                <path d="M12 2 21 28 12 23 3 28Z" fill="currentColor"/>
-                <path d="M12 24v18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <div class="compass-center">
-              <span class="cc-deg" id="qibla-deg">—</span>
-              <span class="cc-label">القبلة</span>
-            </div>
-            <div class="compass-hub"></div>
-          </div>
-          <p class="qibla-status" id="qibla-status">بوصلة التليفون…</p>
+          <ul class="times-list" id="times-list"></ul>
 
           <div class="loc-row">
             <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>
@@ -92,13 +66,6 @@
             <button class="ghost-btn" id="use-location">حدّد موقعي</button>
           </div>
 
-          <button class="method-line" id="method-line">طريقة الحساب: —</button>
-
-          <div class="note-card">
-            <strong>الأذان</strong>
-            <p class="adhan-hint" id="adhan-hint">—</p>
-          </div>
-          <p class="swipe-hint">اسحب لليمين ← مواقيت الأسبوع ← ثم الشهر كامل</p>
         </div>
 
         <!-- ---------- الأسبوع ---------- -->
@@ -299,6 +266,6 @@
   </div>
 
 </div>
-<script type="module" src="./js/app.js?v=31"></script>
+<script type="module" src="./js/app.js?v=35"></script>
 </body>
 </html>

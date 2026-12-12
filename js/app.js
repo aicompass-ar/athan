@@ -54,55 +54,20 @@ function qiblaBearing(lat, lng) {
   return (Math.atan2(y, x) * R2D + 360) % 360;
 }
 
-let qiblaDeg = qiblaBearing(settings.lat, settings.lng);
-let heading = null;
-
-function updateQibla() {
-  qiblaDeg = qiblaBearing(settings.lat, settings.lng);
-  const arrow = $('#qibla-arrow');
-  if (arrow) arrow.style.transform = `translate(-50%,-100%) rotate(${qiblaDeg}deg)`;
-  const deg = $('#qibla-deg');
-  if (deg) deg.textContent = Math.round(qiblaDeg) + '°';
-  paintQiblaStatus();
-}
-
-function paintQiblaStatus() {
-  const el = $('#qibla-status');
-  if (!el) return;
-  if (heading == null) {
-    el.textContent = `القبلة على ${Math.round(qiblaDeg)}° من الشمال — البوصلة بتشتغل على التليفون`;
-    el.classList.remove('is-aligned');
-    return;
-  }
-  const diff = Math.abs(((qiblaDeg - heading + 540) % 360) - 180);
-  const aligned = diff < 6;
-  el.textContent = aligned ? 'أنت في اتجاه القبلة ✓'
-    : diff < 25 ? `قرّب… فاضل ${Math.round(diff)}°`
-    : `لف التليفون ناحية السهم (${Math.round(diff)}°)`;
-  el.classList.toggle('is-aligned', aligned);
-}
-
-function initCompass() {
-  updateQibla();
-  const rose = $('#compass-rose');
-  const onOrient = e => {
-    let h = null;
-    if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) h = e.webkitCompassHeading;
-    else if (e.absolute && typeof e.alpha === 'number') h = 360 - e.alpha;
-    if (h == null) return;
-    heading = ((h % 360) + 360) % 360;
-    if (rose) rose.style.transform = `rotate(${-heading}deg)`;
-    paintQiblaStatus();
-  };
-  window.addEventListener('deviceorientationabsolute', onOrient, true);
-  window.addEventListener('deviceorientation', onOrient, true);
-  // لو الجهاز مابيبعتش قراءة بوصلة، منفضلش نقول إنها شغالة
-  setTimeout(() => {
-    if (heading == null) {
-      const el = $('#qibla-status');
-      if (el) el.textContent = `مفيش بوصلة على الجهاز — القبلة على ${Math.round(qiblaDeg)}° من الشمال`;
-    }
-  }, 2500);
+/* مواعيد اليوم كلها: الاسم والميعاد، والصلاة الجاية مظللة */
+function paintTimesList(times, nx) {
+  const ul = $('#times-list');
+  if (!ul) return;
+  const nxKey = nx && nx.today ? nx.prayer.key : null;
+  ul.innerHTML = PRAYERS.map(p => {
+    const t = times[p.key];
+    if (!t) return '';
+    const cls = 't-row' + (p.notPrayer ? ' is-sunrise' : '') + (p.key === nxKey ? ' is-next' : '');
+    const off = (settings.offsets || {})[p.key] || 0;
+    const badge = off ? '<i class="t-off">' + (off > 0 ? '+' : '−') + Math.abs(off) + '</i>' : '';
+    return `<li class="${cls}"><span class="t-name">${p.name}</span>`
+      + `<span class="t-time">${formatTime(t)}${badge}</span></li>`;
+  }).join('');
 }
 
 /* ---------- سحب: الرئيسية ← الأسبوع ← الشهر ---------- */
@@ -187,22 +152,13 @@ function renderPrayer() {
   const dayName = new Intl.DateTimeFormat('ar-EG', { weekday: 'long' }).format(now);
   const dateEl = $('#date-line');
   if (dateEl) dateEl.textContent = `${dayName} · ${hijriString(now)}`;
-  const tz = tzInfo(now);
   const tzEl = $('#tz-line');
-  if (tzEl) tzEl.textContent = `${gregorianString(now)} · ${tz.text}`;
+  if (tzEl) tzEl.textContent = gregorianString(now);
 
-  // الصلاة القادمة
-  const nx = nextPrayer(times, tomorrow, now);
-  $('#next-name').textContent = nx.prayer.name;
-  $('#next-time').textContent = formatTime(nx.at);
-  $('#next-in').textContent = nx.today ? 'النهاردة' : 'بكرة';
-  $('#hero-live').textContent = settings.adhanOn ? 'الأذان شغال' : 'الأذان مقفول';
-
-  updateQibla();
+  // مواعيد اليوم كلها في الشاشة الرئيسية، والصلاة الجاية مظللة
+  paintTimesList(times, nextPrayer(times, tomorrow, now));
 
   $('#place-label').textContent = settings.place;
-  const mName = (METHODS[settings.method] || METHODS.egypt).short || (METHODS[settings.method] || METHODS.egypt).name;
-  $('#method-line').textContent = 'طريقة الحساب: ' + mName + ' · ' + (Number(settings.madhab) === 2 ? 'الحنفي' : 'الشافعي');
   $('#method-select').value = settings.method;
   $('#voice-select').value = settings.voice;
   $$('#madhab-seg button').forEach(b => b.classList.toggle('is-on', Number(b.dataset.madhab) === Number(settings.madhab)));
@@ -224,23 +180,6 @@ function tick() {
   const key = nx.prayer.key + '@' + nx.at.toISOString();
   if (shownNext && shownNext !== key) { shownNext = key; renderPrayer(); return; }
   shownNext = key;
-  const ms = nx.at - now;
-  const cd = $('#countdown');
-  if (cd) cd.textContent = formatCountdown(ms);
-
-  const prev = previousPrayer(times, now);
-  let from;
-  if (prev) from = times[prev.key].getTime();
-  else {
-    // قبل الفجر: آخر صلاة كانت العشاء امبارح
-    const y = new Date(now.getTime() - 86400000);
-    const yesterday = applyOffsets(computeTimes(todayParts(y), settings.lat, settings.lng, settings), settings.offsets);
-    from = yesterday.isha.getTime();
-  }
-  const span = nx.at.getTime() - from;
-  const pct = span > 0 ? Math.min(100, Math.max(0, ((now.getTime() - from) / span) * 100)) : 0;
-  const bar = $('#hero-progress');
-  if (bar) bar.style.width = pct + '%';
 
   checkAdhan(times, now);
   syncNative(times, tomorrow);
@@ -452,7 +391,6 @@ function resetOffsets() {
 
 function wireSettings() {
   $('#open-settings').addEventListener('click', () => openSheet('sheet-settings'));
-  $('#method-line').addEventListener('click', () => openSheet('sheet-settings'));
   $$('[data-close]').forEach(b => b.addEventListener('click', () => {
     closeSheet('sheet-settings'); closeSheet('sheet-reciters');
   }));
@@ -594,7 +532,6 @@ async function boot() {
   document.addEventListener('pointerdown', unlockAudio, { once: true });
 
   try { renderTables(); } catch (e) { console.warn('tables', e); }
-  try { initCompass(); } catch (e) { console.warn('compass', e); }
   initPanes();
   if (location.hash === '#month' || location.hash === '#week') {
     const idx = location.hash === '#week' ? 1 : 2;
