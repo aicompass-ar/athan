@@ -28,7 +28,11 @@ export async function initAdhkar() {
   $('#adhkar-back').addEventListener('click', back);
   $('#adhkar-listen').addEventListener('click', toggleListen);
   $('#adhkar-reset').addEventListener('click', resetCounts);
-  setTimeout(prefetchAll, 6000);      // بننزّل الأصوات في الخلفية بعد ما التطبيق يبقى جاهز
+  // بننزّل الأصوات في الخلفية بعد ما التطبيق يبقى جاهز — بس لو الأذكار اتفتحت قبل كده،
+  // عشان ما نستهلكش نت حد مش بيستخدم الأذكار
+  let seen = false;
+  try { seen = localStorage.getItem('athan.adhkar.seen') === '1'; } catch {}
+  if (seen) setTimeout(prefetchAll, 6000);
 }
 
 function renderGrid() {
@@ -56,6 +60,8 @@ function openCategory(id) {
   if (!cat) return;
   open = cat;
   stopAudio();
+  try { localStorage.setItem('athan.adhkar.seen', '1'); } catch {}
+  setTimeout(prefetchAll, 800);
   $('#adhkar-title').textContent = cat.title;
   $('#adhkar-sub').textContent = cat.sub + ' · ' + cat.items.length + ' ذكر';
   $('#adhkar-reset').hidden = false;
@@ -69,7 +75,7 @@ function openCategory(id) {
     card.innerHTML = `
       <p class="dhikr-text">${escapeHTML(it.t)}</p>
       <div class="dhikr-foot">
-        <button class="count-btn" type="button" aria-label="عدّاد">${it.c > 1 ? '٠ / ' + arNum(it.c) : 'مرة'}</button>
+        <button class="count-btn" type="button" aria-label="عدّاد">${it.c > 1 ? '0 من ' + arNum(it.c) : 'مرة'}</button>
         <span class="dhikr-spacer"></span>
         ${it.a ? '<span class="rep-badge" hidden></span><button class="dhikr-audio" type="button" aria-label="سماع الذكر"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 4V6L7 10H4Z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>' : ''}
       </div>`;
@@ -83,7 +89,7 @@ function openCategory(id) {
         card.classList.toggle('is-done', left <= 0);
         return;
       }
-      btn.textContent = arNum(Math.max(0, left)) + ' / ' + arNum(it.c);
+      btn.textContent = arNum(Math.max(0, left)) + ' من ' + arNum(it.c);
       btn.classList.toggle('done', left <= 0);
       card.classList.toggle('is-done', left <= 0);
     };
@@ -227,7 +233,7 @@ function paintRepeat() {
   if (!it || (it.c || 1) <= 1) { badge.hidden = true; return; }
   const done = Math.max(0, (it.c || 1) - repeatLeft);
   badge.hidden = false;
-  badge.textContent = `${done} / ${it.c}`;
+  badge.textContent = `${done} من ${it.c}`;
 }
 
 function playSingle(i) {
