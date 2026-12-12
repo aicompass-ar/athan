@@ -59,6 +59,15 @@ function qiblaBearing(lat, lng) {
 }
 
 /* مواعيد اليوم كلها: الاسم والميعاد، والصلاة الجاية مظللة */
+/* العدّاد: بيتحدّث كل ثانية، وبيتصحّح لوحده بعد أي قفل للتطبيق لأنه محسوب من الوقت الحالي */
+function paintCountdown(nx, now) {
+  const t = $('#cn-time');
+  if (!t || !nx || !nx.at) return;
+  t.textContent = formatCountdown(nx.at.getTime() - now.getTime());
+  const n = $('#next-name');
+  if (n && n.textContent !== nx.prayer.name) n.textContent = nx.prayer.name;
+}
+
 function paintTimesList(times, nx) {
   const ul = $('#times-list');
   if (!ul) return;
@@ -189,6 +198,7 @@ function tick() {
   if (timesKey() !== cache.key) { renderPrayer(); return; }
 
   const nx = nextPrayer(times, tomorrow, now);
+  paintCountdown(nx, now);
   const key = nx.prayer.key + '@' + nx.at.toISOString();
   if (shownNext && shownNext !== key) { shownNext = key; renderPrayer(); return; }
   shownNext = key;

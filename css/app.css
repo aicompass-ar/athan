@@ -268,8 +268,9 @@ body.has-player #screens{padding-bottom:calc(var(--tabbar-h) + var(--safe-b) + 1
   display:grid;place-items:center;box-shadow:0 8px 20px -10px rgba(233,205,139,.8);
 }
 .player-btn svg{width:26px;height:26px}
-.player-track{height:4px;border-radius:99px;background:rgba(255,255,255,.12);margin:10px 0 8px;overflow:hidden}
-.player-track span{display:block;height:100%;width:0;background:var(--sand);border-radius:99px}
+.player-track{position:relative;height:18px;margin:4px 0 2px;touch-action:none;cursor:pointer}
+.player-track::before{content:"";position:absolute;inset:7px 0;background:rgba(255,255,255,.12);border-radius:99px}
+.player-track span{position:absolute;inset:7px 0 7px auto;width:0;background:var(--sand);border-radius:99px;pointer-events:none}
 .player-actions{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .mini-btn{
   width:48px;height:44px;border-radius:12px;border:0;background:transparent;color:var(--ink-dim);
@@ -601,3 +602,15 @@ select{
 .vol-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--sand);border:none;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .vol-row input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--sand);border:none}
 .vol-val{min-width:52px;text-align:center;font:600 13px var(--font-ui);color:var(--sand)}
+
+/* العدّاد التنازلي للصلاة الجاية */
+.cd-row{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:10px 0 12px}
+.cd-name{font:600 15px var(--font-ui);color:var(--ink-dim)}
+.cd-time{font:800 30px/1 var(--font-ui);font-variant-numeric:tabular-nums;letter-spacing:.5px;color:var(--sand);direction:ltr}
+
+/* أزرار التقديم والرجوع في مشغّل القرآن */
+.skip-btn{
+  width:42px;height:36px;flex:none;border-radius:11px;border:1px solid var(--line-soft);
+  background:transparent;color:var(--ink-dim);font:700 12px var(--font-ui);direction:ltr;
+}
+.skip-btn:active{background:rgba(255,255,255,.08);color:var(--sand)}

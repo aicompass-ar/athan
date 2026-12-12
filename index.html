@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المؤذن">
-<link rel="stylesheet" href="./css/fonts.css?v=48">
-<link rel="stylesheet" href="./css/app.css?v=48">
+<link rel="stylesheet" href="./css/fonts.css?v=50">
+<link rel="stylesheet" href="./css/app.css?v=50">
 </head>
 <body>
 <div class="app">
@@ -54,6 +54,11 @@
               <p class="hijri-date" id="date-line">—</p>
               <p class="greg-date" id="tz-line"></p>
             </div>
+          </div>
+
+          <div class="cd-row">
+            <span class="cd-name" id="next-name">—</span>
+            <span class="cd-time" id="cn-time">00:00:00</span>
           </div>
 
           <ul class="times-list" id="times-list"></ul>
@@ -144,6 +149,8 @@
         <span class="player-surah" id="player-surah">—</span>
         <span class="player-reciter" id="player-reciter">—</span>
       </div>
+      <button class="skip-btn" id="player-back" type="button" aria-label="رجوع ١٥ ثانية">−15</button>
+      <button class="skip-btn" id="player-fwd" type="button" aria-label="تقدّم ١٥ ثانية">+15</button>
       <button class="player-btn" id="player-toggle" aria-label="تشغيل">
         <svg viewBox="0 0 24 24" id="player-icon" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5Z" fill="currentColor"/></svg>
       </button>
@@ -353,6 +360,6 @@
   }, 4000);
 })();
 </script>
-<script type="module" src="./js/app.js?v=48"></script>
+<script type="module" src="./js/app.js?v=50"></script>
 </body>
 </html>

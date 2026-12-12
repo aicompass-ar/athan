@@ -60,7 +60,9 @@ export async function initQuran() {
   $('#player-repeat').addEventListener('click', toggleRepeat);
   $('#player-download').addEventListener('click', downloadCurrent);
   $('#player-close').addEventListener('click', closePlayer);
-  $('#player-track').addEventListener('click', seek);
+  $('#player-track').addEventListener('pointerdown', startSeek);
+  $('#player-back').addEventListener('click', () => skipBy(-15));
+  $('#player-fwd').addEventListener('click', () => skipBy(15));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
   // مفيش استرجاع تلقائي للمشغّل عند الفتح: الشريط مايظهرش غير لما المستخدم يشغّل حاجة بنفسه.
   // موضع التوقف محفوظ في resume وبيتطبق لما يرجع يفتح نفس السورة.
@@ -475,12 +477,38 @@ function paintProgress() {
   $('#player-progress').style.width = pct + '%';
 }
 
-function seek(e) {
-  if (!audio || !audio.duration) return;
-  const r = e.currentTarget.getBoundingClientRect();
-  const x = Math.min(Math.max(e.clientX - r.left, 0), r.width);
-  const ratio = 1 - x / r.width;          // الشريط من اليمين للشمال
-  audio.currentTime = audio.duration * ratio;
+/* تقديم/تأخير ١٥ ثانية */
+function skipBy(sec) {
+  if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
+  const t = Math.max(0, Math.min(audio.duration - 1, audio.currentTime + sec));
+  try { audio.currentTime = t; } catch {}
+  paintProgress();
+  saveResume();
+  toast(sec > 0 ? 'قدّم ١٥ ثانية' : 'رجّع ١٥ ثانية', 1100);
+}
+
+/* الشريط: دوس أو اسحب للتنقل */
+function startSeek(e) {
+  if (!e.isPrimary || e.button !== 0 || !audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+  const track = e.currentTarget, target = audio, id = e.pointerId;
+  const seekAt = ev => {
+    if (ev.pointerId !== id || audio !== target) return;
+    const r = track.getBoundingClientRect();
+    if (!r.width) return;
+    const ratio = Math.max(0, Math.min(1, (r.right - ev.clientX) / r.width));
+    try { target.currentTime = target.duration * ratio; } catch { return; }
+    paintProgress();
+  };
+  const finish = ev => {
+    if (ev.pointerId !== id) return;
+    track.removeEventListener('pointermove', seekAt);
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) track.removeEventListener(type, finish);
+    if (audio === target) saveResume();
+  };
+  track.setPointerCapture(id);
+  track.addEventListener('pointermove', seekAt);
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) track.addEventListener(type, finish);
+  seekAt(e);
 }
 
 function paintDownloadState() {
