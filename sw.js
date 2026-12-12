@@ -1,5 +1,5 @@
 /* App releases: run ./scripts/bump-release.sh N before publishing. */
-const VERSION = 'athan-shell-v69';
+const VERSION = 'athan-shell-v70';
 const AUDIO = 'athan-audio-v1';
 const scope = new URL(self.registration.scope);
 const entry = new URL('./', scope).href;

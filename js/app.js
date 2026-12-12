@@ -812,6 +812,42 @@ function paintNativeHints() {
   }
 }
 
+/* ---------------- تحديث التطبيق ---------------- */
+async function checkAppUpdate() {
+  try {
+    if (!inNativeApp()) return;
+    const res = await fetch('./data/app.json', { cache: 'no-store' });
+    if (!res.ok) return;
+    const info = await res.json();
+    const version = window.AthanNative.getAppVersion ? window.AthanNative.getAppVersion() : '';
+    const cur = Number(window.AthanNative.getAppVersionCode?.() || 0) || (parseFloat(version) || 0);
+    const next = Number(info.code || 0) || (parseFloat(info.name) || 0);
+    if (!(next > cur)) return;
+    showUpdateCard(info);
+  } catch {}
+}
+
+function showUpdateCard(info) {
+  if (document.getElementById('update-card')) return;
+  const card = document.createElement('div');
+  card.id = 'update-card';
+  card.className = 'note-card';
+  card.style.borderStyle = 'solid';
+  card.innerHTML = '<strong>فيه نسخة جديدة من التطبيق</strong><p>نزّلها عشان المواقيت والأذان يفضلوا مظبوطين.</p>';
+  const btn = document.createElement('button');
+  btn.className = 'primary-btn';
+  btn.style.marginTop = '10px';
+  btn.textContent = 'نزّل التحديث';
+  btn.addEventListener('click', () => {
+    let url = info.url || './athan.apk';
+    try { url = new URL(url, location.href).href; } catch {}
+    if (window.AthanNative?.openExternal) { window.AthanNative.openExternal(url); return; }
+    window.open(url, '_blank', 'noopener');
+  });
+  card.appendChild(btn);
+  const list = document.getElementById('times-list');
+  if (list) list.insertAdjacentElement('afterend', card);
+}
 function showInstallCard() {
   if (inNativeApp()) return;                  // جوّه تطبيق أندرويد مفيش داعي نثبت حاجة
   if (document.getElementById('install-card')) return;
@@ -868,6 +904,7 @@ async function boot() {
     try {
       document.getElementById('install-card')?.remove();
       paintNativeHints();
+      checkAppUpdate();
       pushVolumeToNative();
       syncScheduledAdhanSwitch();
       renderPrayer();
@@ -877,6 +914,7 @@ async function boot() {
     paintAdhanPreview(active === true);
   };
   paintNativeHints();
+  checkAppUpdate();
   for (const event of ['blur', 'pagehide']) window.addEventListener(event, suspendWebPreview);
   document.addEventListener('freeze', suspendWebPreview);
   if (!inNativeApp()) {
