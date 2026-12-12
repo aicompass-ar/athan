@@ -7,7 +7,8 @@ const RKEY = 'athan.resume.v1';
 
 let surahs = [];
 let reciters = [];
-let audio = null;
+let audio = null;          // العنصر الشغّال دلوقتي
+let idleAudio = null;      // العنصر التاني: بيحمّل السورة الجاية
 let currentSurah = null;
 let repeatOne = false;
 let downloaded = new Set();
@@ -145,45 +146,108 @@ async function srcFor(n) {
 }
 
 
-/* ---------- عنصر الصوت الوحيد للتلاوة ---------- */
-function ensureAudio() {
-  if (audio) return audio;
-  audio = new Audio();
-  audio.preload = 'metadata';
-  audio.setAttribute('playsinline', '');
-  audio.setAttribute('webkit-playsinline', '');
-  document.body.appendChild(audio);   // مربوط في الصفحة عشان يكمّل شغّال في الخلفية
-  audio.addEventListener('ended', onEnded);
-  audio.addEventListener('timeupdate', paintProgress);
-  audio.addEventListener('timeupdate', checkHandoff);
-  audio.addEventListener('timeupdate', saveResume);
-  audio.addEventListener('timeupdate', syncPositionState);
-  audio.addEventListener('loadedmetadata', onMeta);
-  audio.addEventListener('play', () => setPlaybackState('playing'));
-  audio.addEventListener('pause', () => {
-    // لو ده مجرد نهاية سورة أو تغيير مصدر، متقولش للنظام "اتوقف"
-    if (switching) return;
-    setPlaybackState('paused');
+/* ---------- عنصرين صوت: واحد بيشتغل وواحد بيحمّل اللي بعده ---------- */
+function makeEl() {
+  const el = new Audio();
+  el.preload = 'auto';
+  el.setAttribute('playsinline', '');
+  el.setAttribute('webkit-playsinline', '');
+  document.body.appendChild(el);   // مربوط في الصفحة عشان يكمّل شغّال في الخلفية
+
+  el.addEventListener('timeupdate', () => {
+    if (el !== audio) return;
+    paintProgress(); saveResume(); syncPositionState(); checkHandoff();
   });
-  audio.addEventListener('playing', () => {
+  el.addEventListener('loadedmetadata', () => { if (el === audio) onMeta(); });
+  el.addEventListener('play', () => { if (el === audio) setPlaybackState('playing'); });
+  el.addEventListener('playing', () => {
+    if (el !== audio) return;
     switching = false;
     setPlaybackState('playing');
     updateMetadata();
     syncPositionState();
   });
-  audio.addEventListener('error', () => toast('تعذّر تشغيل السورة. جرّب تاني أو غيّر القارئ.'));
+  el.addEventListener('pause', () => {
+    // العنصر القديم بعد التسليم، أو تغيير مصدر مقصود: مش "إيقاف" من ناحية النظام
+    if (el !== audio) return;
+    if (switching) return;
+    setPlaybackState('paused');
+  });
+  el.addEventListener('ended', () => { if (el === audio) onEnded(); });
+  el.addEventListener('error', () => { if (el === audio) toast('تعذّر تشغيل السورة. جرّب تاني أو غيّر القارئ.'); });
+  return el;
+}
+
+function ensureAudio() {
+  if (audio) return audio;
+  audio = makeEl();
+  idleAudio = makeEl();
   return audio;
 }
 
-/* بنسلّم للسورة الجاية قبل ما الحالية تخلص، فالعنصر ما بيوصلش لـ ended وما بيقفش لوحده */
+function nextN(n) { return n >= 114 ? 1 : n + 1; }
+
+/* بنجهّز السورة الجاية على العنصر الفاضي أول ما الحالية تبدأ */
+async function prefetchNext(n) {
+  if (!idleAudio || !surahByN(n)) return;
+  const r = reciter().id;
+  try {
+    const src = await srcFor(n);
+    prefetch = { n, src, reciter: r };
+    if (!handoffArmed && idleAudio && idleAudio.src !== src) idleAudio.src = src;
+  } catch {}
+}
+
+/* بنبدأ السورة الجاية والعنصر الحالي لسه شغّال، وبعدين نوقف القديم */
+function handoff() {
+  if (!currentSurah || !audio || !idleAudio) return;
+  const n = nextN(currentSurah.n);
+  const s = surahByN(n);
+  if (!s) return;
+
+  switching = true;
+  const old = audio;
+  const next = idleAudio;
+  const r = reciter().id;
+  const ready = (prefetch.n === n && prefetch.reciter === r) ? prefetch.src : null;
+
+  currentSurah = s;
+  updateMetadata();                       // الميتاداتا قبل ما الصوت الجديد يبدأ
+  $('#player').hidden = false;
+  document.body.classList.add('has-player');
+  $('#player-surah').textContent = `${s.n}. سورة ${s.name}`;
+  $('#player-reciter').textContent = reciter().name;
+
+  next.loop = false;
+  if (!next.src || (ready && next.src !== ready)) next.src = ready || surahUrl(n);
+  const p = next.play();
+  if (p && p.catch) p.catch(() => { switching = false; paintPlaying(false); });
+
+  // بنبدّل الأدوار أول ما الجديد يبقى شغّال فعلاً، مش بعد وقت ثابت
+  const finish = () => {
+    if (audio !== old) return;
+    audio = next;
+    idleAudio = old;
+    try { old.pause(); old.removeAttribute('src'); old.load(); } catch {}
+    soloPlay(audio);
+    paintPlaying(true);
+    paintDownloadState();
+    handoffArmed = false;
+    prefetchNext(nextN(n));
+    setTimeout(() => { updateMetadata(); setPlaybackState('playing'); syncPositionState(); }, 300);
+  };
+  next.addEventListener('playing', finish, { once: true });
+  setTimeout(() => { if (audio === old && !next.paused) finish(); }, 1500);
+}
+
+/* بنسلّم قبل النهاية بنص ثانية، فالعنصر ما بيوصلش لـ ended أصلاً */
 function checkHandoff() {
-  if (switching || handoffArmed || repeatOne) return;
-  if (!audio || !currentSurah) return;
+  if (switching || handoffArmed || repeatOne || !currentSurah || !audio) return;
   const d = audio.duration;
   if (!isFinite(d) || d <= 0) return;
   if (audio.currentTime < d - HANDOFF_LEAD) return;
   handoffArmed = true;
-  autoAdvance();
+  handoff();
 }
 
 function onMeta() {
@@ -239,103 +303,9 @@ function updateMetadata() {
   } catch {}
 }
 
-export async function playSurah(n, keepPlaying = false) {
-  const s = surahByN(n);
-  if (!s) return;
-  ensureAudio();
-  const sameSurah = currentSurah && currentSurah.n === s.n;
-  if (!sameSurah) {
-    pendingSeek = (resume && resume.surah === s.n && resume.time > 5) ? resume.time : 0;
-    currentSurah = s;
-  }
-  soloPlay(audio);
-  $('#player').hidden = false;
-  document.body.classList.add('has-player');
-  $('#player-surah').textContent = `${s.n}. سورة ${s.name}`;
-  $('#player-reciter').textContent = reciter().name;
-  $('#player-toggle').disabled = true;
-  switching = true;
-  handoffArmed = false;
-  try {
-    audio.src = await srcFor(n);
-    audio.loop = repeatOne;
-    await audio.play();
-    paintPlaying(true);
-  } catch (err) {
-    switching = false;
-    paintPlaying(false);
-    toast('محتاج نت عشان تشغّل السورة');
-  } finally {
-    $('#player-toggle').disabled = false;
-  }
-  paintDownloadState();
-  paintProgress();
-  updateMetadata();
-  syncPositionState();
-  setPlaybackState('playing');
-  schedulePrefetch(n >= 114 ? 1 : n + 1);
-  const active = document.querySelector(`[data-screen="quran"]`);
-  if (active && active.classList.contains('is-active')) markActiveRow();
-}
-
-function markActiveRow() {
-  document.querySelectorAll('#surah-list button').forEach(b => b.classList.remove('is-on'));
-}
-
-function togglePlay() {
-  if (!audio || !currentSurah) return;
-  if (audio.paused) { soloPlay(audio); audio.play(); paintPlaying(true); }
-  else { audio.pause(); paintPlaying(false); }
-}
-
-function paintPlaying(playing) {
-  $('#player-icon').innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
-  $('#player-toggle').setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
-}
-
-function step(dir) {
-  if (!currentSurah) return;
-  let n = currentSurah.n + dir;
-  if (n > 114) n = 1;
-  if (n < 1) n = 114;
-  playSurah(n);
-}
-
-function schedulePrefetch(n) {
-  const s = surahByN(n);
-  if (!s) return;
-  const r = reciter().id;
-  srcFor(n).then(src => { prefetch = { n, src, reciter: r }; }).catch(() => {});
-}
-
-/* الانتقال لسورة تانية من غير أي انتظار: المصدر جاهز، والميتاداتا بتتغيّر قبل src */
-function autoAdvance() {
-  const n = !currentSurah ? 1 : (currentSurah.n >= 114 ? 1 : currentSurah.n + 1);
-  const s = surahByN(n);
-  if (!s) return;
-  const r = reciter().id;
-  const ready = (prefetch.n === n && prefetch.reciter === r) ? prefetch.src : null;
-
-  switching = true;
-  handoffArmed = false;
-  currentSurah = s;
-  updateMetadata();                       // قبل ما نغيّر المصدر
-  $('#player').hidden = false;
-  document.body.classList.add('has-player');
-  $('#player-surah').textContent = `${s.n}. سورة ${s.name}`;
-  $('#player-reciter').textContent = reciter().name;
-  audio.loop = false;
-  audio.src = ready || surahUrl(n);       // مفيش await هنا
-  const p = audio.play();
-  if (p && p.catch) p.catch(() => { switching = false; paintPlaying(false); });
-  paintPlaying(true);
-  paintDownloadState();
-  schedulePrefetch(n >= 114 ? 1 : n + 1);
-}
-
 function onEnded() {
   if (repeatOne) { audio.currentTime = 0; audio.play(); return; }
-  autoAdvance();
+  handoff();          // احتياطي لو التسليم قبل النهاية فاته
 }
 
 function toggleRepeat() {
