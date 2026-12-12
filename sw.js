@@ -3,7 +3,7 @@ const VERSION = 'athan-v2';
 const SHELL = [
   './', './index.html', './css/app.css',
   './js/store.js', './js/prayer.js', './js/app.js', './js/quran.js', './js/adhkar.js',
-  './data/surahs.json', './data/reciters.json', './data/adhkar.json',
+  './data/surahs.json', './data/reciters.json', './data/adhkar.json', './data/surah-silence.json',
   './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'
 ];

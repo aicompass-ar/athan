@@ -18,7 +18,9 @@ let lastSave = 0;
 let switching = false;      // بنبدّل سورة: ممنوع نبلّغ النظام إن ده "وقف"
 let prefetch = { n: 0, src: null, reciter: '' };
 let handoffArmed = false;   // بدأنا تسليم السورة قبل ما تخلص
-const HANDOFF_LEAD = 1.2;   // ثانية ونص قبل النهاية
+let silence = {};           // مدة السكوت في آخر كل سورة، بالثانية (data/surah-silence.json)
+const MAX_LEAD = 1.2;       // أقصى تقديم للتسليم
+const MIN_SILENCE = 0.35;   // لو السكوت أقل من كده، منقدّمش خالص
 
 const ICON_PLAY = '<path d="M8 5.5v13l11-6.5L8 5.5Z" fill="currentColor"/>';
 const ICON_PAUSE = '<rect x="7" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/>';
@@ -39,6 +41,7 @@ function saveDownloaded() {
 
 export async function initQuran() {
   [surahs, reciters] = await Promise.all([loadJSON('./data/surahs.json'), loadJSON('./data/reciters.json')]);
+  try { silence = await loadJSON('./data/surah-silence.json'); } catch { silence = {}; }
   loadDownloaded();
   try { resume = JSON.parse(localStorage.getItem(RKEY) || 'null'); } catch { resume = null; }
   setupMediaSession();
@@ -240,12 +243,22 @@ function handoff() {
   setTimeout(() => { if (audio === old && !next.paused) finish(); }, 1500);
 }
 
-/* بنسلّم قبل النهاية بنص ثانية، فالعنصر ما بيوصلش لـ ended أصلاً */
+/* التسليم بيحصل جوّه السكوت اللي في آخر الملف بس — عشان ما نقصّش آخر كلمة
+   ولا صوتين يتداخلوا. لو مفيش سكوت كافي، منقدّمش ومنسلّم عند النهاية بالظبط. */
+function leadFor(n) {
+  const list = silence[reciter().id];
+  const t = list && list[n - 1];
+  if (!t || t < MIN_SILENCE) return 0;
+  return Math.min(MAX_LEAD, t - 0.1);
+}
+
 function checkHandoff() {
   if (switching || handoffArmed || repeatOne || !currentSurah || !audio) return;
+  const lead = leadFor(currentSurah.n);
+  if (lead <= 0) return;                 // مفيش سكوت: منسلّمش بدري
   const d = audio.duration;
   if (!isFinite(d) || d <= 0) return;
-  if (audio.currentTime < d - HANDOFF_LEAD) return;
+  if (audio.currentTime < d - lead) return;
   handoffArmed = true;
   handoff();
 }
