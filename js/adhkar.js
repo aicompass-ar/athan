@@ -10,6 +10,8 @@ const ICONS = {
 };
 
 const CKEY = 'athan.adhkar.v1';
+const ACACHE = 'athan-adhkar-v1';   // كل تسجيلات الأذكار محفوظة على الجهاز
+let cacheState = { done: 0, total: 0, running: false };
 let data = [];
 let open = null;
 let counts = {};
@@ -26,6 +28,7 @@ export async function initAdhkar() {
   $('#adhkar-back').addEventListener('click', back);
   $('#adhkar-listen').addEventListener('click', toggleListen);
   $('#adhkar-reset').addEventListener('click', resetCounts);
+  setTimeout(prefetchAll, 6000);      // بننزّل الأصوات في الخلفية بعد ما التطبيق يبقى جاهز
 }
 
 function renderGrid() {
@@ -106,6 +109,84 @@ function resetCounts() {
   toast('العدادات اتصفّرت');
 }
 
+/* ---------- تنزيل كل تسجيلات الأذكار للاستماع بدون نت ---------- */
+function audioPaths() {
+  const set = new Set();
+  data.forEach(c => c.items.forEach(it => { if (it.a) set.add(it.a); }));
+  return [...set];
+}
+
+function paintCache() {
+  const el = $('#adhkar-cache');
+  if (!el) return;
+  if (!cacheState.total) { el.hidden = true; return; }
+  const pct = Math.round((cacheState.done / cacheState.total) * 100);
+  el.hidden = false;
+  if (cacheState.done >= cacheState.total) {
+    el.textContent = 'كل الأصوات متاحة بدون نت ✓';
+    setTimeout(() => { el.hidden = true; }, 4000);
+  } else {
+    el.textContent = `بننزّل الأصوات للاستماع بدون نت · ${cacheState.done}/${cacheState.total}`;
+  }
+  el.style.setProperty('--p', pct + '%');
+}
+
+async function prefetchAll() {
+  if (cacheState.running) return;
+  if (!('caches' in window)) return;
+  if (navigator.connection && navigator.connection.saveData) return;
+  cacheState.running = true;
+  const paths = audioPaths();
+  cacheState.total = paths.length;
+  paintCache();
+  let cache;
+  try { cache = await caches.open(ACACHE); } catch { cacheState.running = false; return; }
+
+  // نمسح أي ملف قديم مش موجود في القائمة الحالية (لو الأصوات اتغيّرت)
+  try {
+    const keys = await cache.keys();
+    const keep = new Set(paths.map(p => new URL(p, location.href).href));
+    await Promise.all(keys.filter(k => !keep.has(k.url)).map(k => cache.delete(k)));
+  } catch {}
+
+  let i = 0;
+  const worker = async () => {
+    while (i < paths.length) {
+      const p = paths[i++];
+      const url = new URL(p, location.href).href;
+      try {
+        const hit = await cache.match(url);
+        if (!hit) {
+          const res = await fetch(url, { cache: 'force-cache' });
+          if (res.ok) await cache.put(url, res.clone());
+        }
+      } catch {}
+      cacheState.done++;
+      if (cacheState.done % 3 === 0) paintCache();
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  cacheState.running = false;
+  paintCache();
+}
+
+/* بنشغّل من الكاش الأول، والشبكة احتياطي */
+async function srcFor(path) {
+  try {
+    const cache = await caches.open(ACACHE);
+    const hit = await cache.match(new URL(path, location.href).href);
+    if (hit) {
+      const blob = await hit.blob();
+      if (lastBlob) URL.revokeObjectURL(lastBlob);
+      lastBlob = URL.createObjectURL(blob);
+      return lastBlob;
+    }
+  } catch {}
+  return path;
+}
+
+let lastBlob = null;
+
 function back() {
   stopAudio();
   showScreen('adhkar');
@@ -165,7 +246,7 @@ function toggleListen() {
   nextInQueue();
 }
 
-function nextInQueue() {
+async function nextInQueue() {
   qIndex++;
   if (qIndex >= queue.length) { stopAudio(); toast('خلصنا الأذكار'); return; }
   const i = queue[qIndex];
@@ -175,7 +256,9 @@ function nextInQueue() {
   if (card) { card.classList.add('is-playing'); card.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   repeatLeft = Math.max(1, Number(it.c) || 1);
   paintRepeat();
-  audio.src = it.a;
+  const src = await srcFor(it.a);
+  if (qIndex >= queue.length) return;          // المستخدم وقف أثناء الانتظار
+  audio.src = src;
   audio.play().catch(() => toast('محتاج نت عشان تسمع'));
 }
 

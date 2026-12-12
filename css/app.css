@@ -380,3 +380,16 @@ select{
 .adhan-banner strong{display:block;font-size:16px;color:var(--sand)}
 .adhan-banner span{display:block;font-size:12.5px;color:var(--ink-dim);margin-top:2px}
 .adhan-banner .ab-btn{width:auto;min-height:48px;padding:0 16px;margin:0;font-size:14px;border-radius:14px}
+
+/* ---------- سطر تنزيل أصوات الأذكار ---------- */
+.cache-line{
+  margin:0 0 12px;padding:10px 14px;border-radius:12px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line-soft);
+  color:var(--ink-dim);font:600 12.5px var(--font-ui);
+  position:relative;overflow:hidden;
+}
+.cache-line[hidden]{display:none}
+.cache-line::after{
+  content:"";position:absolute;bottom:0;right:0;height:2px;width:var(--p,0%);
+  background:var(--sand);transition:width .3s;
+}
