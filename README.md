@@ -20,8 +20,8 @@ python3 -m http.server 8080
 - `js/adhkar.js` — الأذكار والعدّاد والتسجيلات.
 - `sw.js` — الكاش والعمل بدون نت.
 
-## النطاق المخصص
-الملف `CNAME.pending` فيه النطاق الجاهز (`athan.port0.org`). لما الـ DNS يظبط، غيّر اسمه لـ `CNAME` وفعّل النطاق في إعدادات GitHub Pages.
+## العنوان
+التطبيق بيشتغل على GitHub Pages: <https://aicompass-ar.github.io/athan/> — كل المسارات نسبية، فمفيش نطاق مكتوب جوّه الملفات.
 
 ## الحقوق والتراخيص
 شوف [CREDITS.md](CREDITS.md).

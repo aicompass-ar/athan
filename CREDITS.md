@@ -19,6 +19,7 @@
 - النصوص: «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني.
 - بيانات أذكار الصباح والمساء: [Seen-Arabic/Morning-And-Evening-Adhkar-DB](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB) — رخصة MIT.
 - أذكار النوم والاستيقاظ وبعد الصلاة وتسجيلاتها الصوتية: [YousefAsalya/Islamic-Pro-azkar-API](https://github.com/YousefAsalya/Islamic-Pro-azkar-API) — رخصة MIT.
+- تسجيلات أذكار المساء بصيغة «أمسينا» (العناصر اللي مفيهاش تسجيل في المصدر السابق): «أذكار المساء» بصوت مشاري راشد العفاسي، من [islamhouse.com](https://islamhouse.com/ar/audios/327603/) — الملف `ar_1434_Azkar_AlMsa.mp3`، متاح للتحميل المجاني. الملفات `audio/adhkar/ev6.mp3` و`ev7.mp3` و`ev10.mp3` و`ev18.mp3` و`ev19.mp3` مقتطعة من التسجيل ده (المصدر مش معلن رخصة صريحة).
 
 ## الخطوط
 Cairo و Noto Naskh Arabic — Google Fonts، رخصة SIL Open Font License.
