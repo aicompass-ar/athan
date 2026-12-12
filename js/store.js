@@ -9,6 +9,7 @@ export const DEFAULTS = {
   madhab: 1,
   adhanOn: true,
   voice: 'abdulbasit',
+  adhanVolume: 1,     // مستوى صوت الأذان جوّه التطبيق (0 لـ 1)
   notify: true,
   reciter: 'minshawi',
   // تعديل كل صلاة بالدقايق: موجب = تأخير، سالب = تقديم
@@ -74,6 +75,17 @@ export function set(key, value) {
 
 /* ---------- صوت واحد في نفس الوقت ---------- */
 let playing = null;
+/* مستوى صوت الأذان جوّه التطبيق */
+export function volumeLevel() {
+  const v = Number(settings.adhanVolume);
+  return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1;
+}
+
+export function applyVolume(el) {
+  if (el && 'volume' in el) { try { el.volume = volumeLevel(); } catch {} }
+  return el;
+}
+
 export function soloPlay(audio) {
   if (playing && playing !== audio) { try { playing.pause(); } catch {} }
   playing = audio;

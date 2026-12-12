@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المؤذن">
-<link rel="stylesheet" href="./css/fonts.css?v=43">
-<link rel="stylesheet" href="./css/app.css?v=43">
+<link rel="stylesheet" href="./css/fonts.css?v=47">
+<link rel="stylesheet" href="./css/app.css?v=47">
 </head>
 <body>
 <div class="app">
@@ -269,10 +269,21 @@
         <select id="voice-select"></select>
       </div>
 
+      <div class="field">
+        <label for="volume-range">مستوى صوت الأذان</label>
+        <div class="vol-row">
+          <button class="off-btn" id="vol-down" type="button" aria-label="قلّل الصوت">−</button>
+          <input type="range" id="volume-range" min="0" max="100" step="5" value="100" aria-label="مستوى الصوت">
+          <button class="off-btn" id="vol-up" type="button" aria-label="زوّد الصوت">+</button>
+          <span class="vol-val" id="vol-val">100%</span>
+        </div>
+        <p class="field-hint">بيتحكم في الأذان نفسه (وفي «جرّب الأذان»). التلاوات وتسجيلات الأذكار صوتها من أزرار الموبايل. ولو الموبايل على الصامت، الأذان مش هيرن.</p>
+      </div>
+
       <div class="field row">
         <div>
           <label class="inline">الأذان في وقته</label>
-          <p class="field-hint adhan-hint">بيرن لوحده في ميعاد كل صلاة — والتطبيق مفتوح. سيب التطبيق مفتوح وقت الصلاة (ولو فتحته خلال ٢٠ دقيقة بعد الأذان هيرن).</p>
+          <p class="field-hint adhan-hint">بيرن لوحده في ميعاد كل صلاة والتطبيق مفتوح. لو الصلاة عدّت والتطبيق كان مقفول، الأذان مايرنّش تاني — بيرن مرة واحدة في وقته.</p>
         </div>
         <button class="switch" id="toggle-adhan" role="switch" aria-checked="true"><span></span></button>
       </div>
@@ -342,6 +353,6 @@
   }, 4000);
 })();
 </script>
-<script type="module" src="./js/app.js?v=43"></script>
+<script type="module" src="./js/app.js?v=47"></script>
 </body>
 </html>

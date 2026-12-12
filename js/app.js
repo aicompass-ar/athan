@@ -1,6 +1,6 @@
 /* أذان — التطبيق: المواقيت، الأذان، الإشعارات، التنقل */
 import { computeTimes, applyOffsets, METHODS, PRAYERS, todayParts, nextPrayer, previousPrayer, formatTime, formatCountdown, hijriString, gregorianString, tzInfo, setZoneShift, zoneShift, zoneShiftFor, shiftedNow, targetOffsetMin, deviceOffsetMin, stdOffsetMin } from './prayer.js';
-import { settings, set, VOICES, OFFSET_KEYS, OFFSET_LIMIT, toast, $, $$, soloPlay } from './store.js';
+import { settings, set, VOICES, OFFSET_KEYS, OFFSET_LIMIT, toast, $, $$, soloPlay, applyVolume, volumeLevel } from './store.js';
 import { initQuran, openSheet, closeSheet } from './quran.js';
 import { initAdhkar } from './adhkar.js';
 import { COUNTRIES, findCountry, cityZone } from './places.js';
@@ -231,7 +231,7 @@ function forceNativeSync() {
 function paintAdhanHint() {
   const txt = inNativeApp()
     ? 'يرن لوحده في ميعاد كل صلاة، حتى والتليفون مقفول. اختار صوت الأذان اللي تحبه من تحت.'
-    : 'بيرن لوحده في ميعاد كل صلاة — والتطبيق مفتوح. سيب التطبيق مفتوح وقت الصلاة (ولو فتحته خلال ٢٠ دقيقة بعد الأذان هيرن).';
+    : 'بيرن لوحده في ميعاد كل صلاة — والتطبيق مفتوح. لو الصلاة عدّت والتطبيق كان مقفول، الأذان مايرنّش تاني: بيرن مرة واحدة في وقته.';
   document.querySelectorAll('.adhan-hint').forEach(el => { el.textContent = txt; });
 }
 
@@ -277,8 +277,10 @@ function checkAdhan(times, now) {
 function playAdhan(prayer) {
   if (!adhanAudio) {
     adhanAudio = new Audio();
+    applyVolume(adhanAudio);
     adhanAudio.preload = 'auto';
   }
+  applyVolume(adhanAudio);
   soloPlay(adhanAudio);
   adhanAudio.src = voice().file;
   adhanAudio.muted = false;
@@ -310,6 +312,7 @@ async function notify(title, body) {
 function unlockAudio() {
   try {
     if (!adhanAudio) adhanAudio = new Audio();
+    applyVolume(adhanAudio);
     adhanAudio.muted = true;
     adhanAudio.src = voice().file;
     const p = adhanAudio.play();
@@ -327,6 +330,7 @@ function showAdhanBanner(prayer) {
   const play = $('#adhan-banner-play');
   play.onclick = () => {
     if (!adhanAudio) adhanAudio = new Audio();
+    applyVolume(adhanAudio);
     adhanAudio.muted = false;
     adhanAudio.src = voice().file;
     adhanAudio.play().catch(() => toast('محتاج نت عشان تحمّل صوت الأذان'));
@@ -353,6 +357,31 @@ function fillSettings() {
     vSel.appendChild(o);
   });
   fillOffsets();
+  paintVolume();
+}
+
+/* ---------- مستوى صوت الأذان ---------- */
+function paintVolume() {
+  const r = $('#volume-range'), v = $('#vol-val');
+  if (r) r.value = String(Math.round(volumeLevel() * 100));
+  if (v) v.textContent = Math.round(volumeLevel() * 100) + '%';
+}
+
+function wireVolume() {
+  const r = $('#volume-range');
+  if (!r) return;
+  r.addEventListener('input', () => {
+    set('adhanVolume', Math.max(0, Math.min(100, Number(r.value))) / 100);
+    paintVolume();
+  });
+  const bump = d => {
+    const next = Math.max(0, Math.min(100, Math.round(volumeLevel() * 100) + d));
+    set('adhanVolume', next / 100);
+    paintVolume();
+  };
+  const down = $('#vol-down'), up = $('#vol-up');
+  if (down) down.addEventListener('click', () => bump(-10));
+  if (up) up.addEventListener('click', () => bump(10));
 }
 
 /* ---------- الدولة والمدينة ---------- */
@@ -502,6 +531,7 @@ function resetOffsets() {
 }
 
 function wireSettings() {
+  wireVolume();
   $('#open-settings').addEventListener('click', () => openSheet('sheet-settings'));
   $$('[data-close]').forEach(b => b.addEventListener('click', () => {
     closeSheet('sheet-settings'); closeSheet('sheet-reciters');
@@ -580,6 +610,7 @@ function wireSettings() {
   });
   $('#test-adhan').addEventListener('click', () => {
     if (!adhanAudio) adhanAudio = new Audio();
+    applyVolume(adhanAudio);
     soloPlay(adhanAudio);
     adhanAudio.src = voice().file;
     adhanAudio.play().catch(() => toast('محتاج نت أول مرة عشان تحمّل الأذان'));
@@ -704,6 +735,12 @@ async function boot() {
 }
 
 document.addEventListener('setting', e => {
+  if (e.detail.key === 'adhanVolume') {
+    applyVolume(adhanAudio);
+    const el = $('#vol-val');
+    if (el) el.textContent = Math.round(volumeLevel() * 100) + '%';
+    return;
+  }
   if (['tzMode', 'tzOffset', 'dstMode'].includes(e.detail.key)) { applyZone(); return; }
   if (['method', 'madhab', 'lat', 'lng', 'offsets'].includes(e.detail.key)) {
     renderPrayer();

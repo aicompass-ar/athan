@@ -594,3 +594,10 @@ select{
 }
 .pane-dots span{width:6px;height:6px;border-radius:50%;background:rgba(233,205,139,.28)}
 .pane-dots span.is-on{background:var(--sand);width:16px;border-radius:99px}
+
+/* مستوى صوت الأذان في الإعدادات */
+.vol-row{display:flex;align-items:center;gap:10px;width:100%}
+.vol-row input[type=range]{-webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:0;width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.16);outline:none}
+.vol-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--sand);border:none;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.vol-row input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--sand);border:none}
+.vol-val{min-width:52px;text-align:center;font:600 13px var(--font-ui);color:var(--sand)}
