@@ -144,7 +144,11 @@ function syncNative(times, tomorrow) {
       if (times && times[p.key]) out.push({ name: p.name, at: times[p.key].getTime() });
       if (tomorrow && tomorrow[p.key]) out.push({ name: p.name, at: tomorrow[p.key].getTime() });
     }
-    if (out.length) { window.AthanNative.schedule(JSON.stringify(out)); lastNativeSync = Date.now(); }
+    if (out.length) {
+      try { if (window.AthanNative.setVoice) window.AthanNative.setVoice(settings.voice); } catch {}
+      window.AthanNative.schedule(JSON.stringify(out));
+      lastNativeSync = Date.now();
+    }
   } catch {}
 }
 
@@ -249,7 +253,11 @@ function wireSettings() {
     closeSheet('sheet-settings'); closeSheet('sheet-reciters');
   }));
   $('#method-select').addEventListener('change', e => { set('method', e.target.value); renderPrayer(); toast('تم تغيير طريقة الحساب'); });
-  $('#voice-select').addEventListener('change', e => { set('voice', e.target.value); toast('صوت الأذان: ' + voice().name); });
+  $('#voice-select').addEventListener('change', e => {
+    set('voice', e.target.value);
+    try { if (window.AthanNative && window.AthanNative.setVoice) window.AthanNative.setVoice(e.target.value); } catch {}
+    toast('صوت الأذان: ' + voice().name);
+  });
   $$('#madhab-seg button').forEach(b => b.addEventListener('click', () => { set('madhab', Number(b.dataset.madhab)); renderPrayer(); }));
   $('#toggle-adhan').addEventListener('click', () => {
     set('adhanOn', !settings.adhanOn);
