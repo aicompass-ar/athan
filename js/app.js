@@ -359,6 +359,7 @@ function toggleScheduledAdhan() {
   set('adhanOn', !settings.adhanOn);
   syncScheduledAdhanSwitch();
   if (settings.adhanOn && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  paintArmedLine();
   toast(settings.adhanOn ? 'الأذان في وقته: شغّال' : 'الأذان في وقته: صامت');
 }
 
@@ -738,6 +739,7 @@ function wireSettings() {
     $('#toggle-notify').setAttribute('aria-checked', String(!!next));
   });
   $('#test-adhan').addEventListener('click', e => { if (e.isTrusted) toggleAdhanPreview(); });
+  $('#adhan-fix')?.addEventListener('click', () => { window.AthanNative?.openExactAlarmSettings?.(); });
   $('#use-location').addEventListener('click', useMyLocation);
 }
 
@@ -796,6 +798,20 @@ window.addEventListener('beforeinstallprompt', e => {
 
 function inNativeApp() {
   return !!(window.AthanNative && typeof window.AthanNative.schedule === 'function');
+}
+
+let adhanArmed = -1;
+
+function paintArmedLine() {
+  const line = $('#adhan-armed'), fix = $('#adhan-fix');
+  if (!line || !fix) return;
+  if (!inNativeApp() || adhanArmed < 0 || !settings.adhanOn) { line.hidden = true; fix.hidden = true; return; }
+  if (adhanArmed === 0) { line.hidden = true; fix.hidden = false; return; }
+  fix.hidden = true;
+  line.hidden = false;
+  line.textContent = adhanArmed === 1
+    ? 'الأذان متظبط على التليفون ✓'
+    : 'الأذان متظبط، وممكن يتأخر دقيقة';
 }
 
 function paintNativeHints() {
@@ -919,12 +935,14 @@ async function boot() {
     try {
       document.getElementById('install-card')?.remove();
       paintNativeHints();
+      window.AthanNative.getAdhanState?.();
       checkAppUpdate();
       pushVolumeToNative();
       syncScheduledAdhanSwitch();
       renderPrayer();
     } catch {}
   };
+  window.__athanAdhanState = status => { adhanArmed = Number(status); paintArmedLine(); };
   window.__athanNativePreviewState = active => {
     paintAdhanPreview(active === true);
   };
