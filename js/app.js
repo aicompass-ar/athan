@@ -1,5 +1,5 @@
 /* أذان — التطبيق: المواقيت، الأذان، الإشعارات، التنقل */
-import { computeTimes, applyOffsets, METHODS, PRAYERS, todayParts, nextPrayer, previousPrayer, formatTime, formatCountdown, hijriParts, hijriString, gregorianString, tzInfo, setZoneShift, zoneShift, zoneShiftFor, shiftedNow, targetOffsetMin, deviceOffsetMin, stdOffsetMin } from './prayer.js';
+import { computeTimes, applyOffsets, METHODS, PRAYERS, todayParts, nextPrayer, previousPrayer, formatTime, formatCountdown, setHour12, hijriParts, hijriString, gregorianString, tzInfo, setZoneShift, zoneShift, zoneShiftFor, shiftedNow, targetOffsetMin, deviceOffsetMin, stdOffsetMin } from './prayer.js';
 import { settings, set, VOICES, OFFSET_KEYS, OFFSET_LIMIT, toast, $, $$, soloPlay, applyVolume, volumeLevel } from './store.js';
 import { initQuran, openSheet, closeSheet } from './quran.js';
 import { initAdhkar } from './adhkar.js';
@@ -108,8 +108,8 @@ function initPanes() {
   if (cal) cal.addEventListener('click', () => goPane(2, 'smooth'));
 }
 
-const HM = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit', hour12: false });
-function hm(d) { return d ? HM.format(d).replace(/\s/g, '') : '—'; }
+// نفس تنسيق الوقت المستخدم في كل شاشة، بيتبع اختيار 12/24 ساعة
+function hm(d) { return formatTime(d); }
 
 const TCOLS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const THEAD = ['اليوم', 'الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
@@ -199,6 +199,7 @@ function renderPrayer() {
   $('#method-select').value = settings.method;
   $('#voice-select').value = settings.voice;
   $$('#madhab-seg button').forEach(b => b.classList.toggle('is-on', Number(b.dataset.madhab) === Number(settings.madhab)));
+  $$('#hour-seg button').forEach(b => b.classList.toggle('is-on', (b.dataset.hour12 === '1') === !!settings.hour12));
   paintScheduledAdhan();
   $('#toggle-notify').setAttribute('aria-checked', String(!!settings.notify));
   paintZone();
@@ -270,6 +271,18 @@ function paintAdhanHint() {
   document.querySelectorAll('.adhan-hint').forEach(el => { el.textContent = txt; });
 }
 
+/* بنبعت المكان وطريقة الحساب للتطبيق، عشان يحسب المواقيت لوحده بدون نت وبدون ما الصفحة تفتح */
+function pushNativeConfig() {
+  try {
+    if (!window.AthanNative || typeof window.AthanNative.setConfig !== 'function') return;
+    window.AthanNative.setConfig(JSON.stringify({
+      lat: Number(settings.lat), lng: Number(settings.lng),
+      method: settings.method, madhab: Number(settings.madhab) || 1,
+      offsets: settings.offsets,
+    }));
+  } catch {}
+}
+
 function syncNative(times, tomorrow) {
   try {
     if (!window.AthanNative || typeof window.AthanNative.schedule !== 'function') return;
@@ -284,6 +297,7 @@ function syncNative(times, tomorrow) {
       if (tomorrow && tomorrow[p.key]) out.push({ name: p.name, at: un(tomorrow[p.key]) });
     }
     if (out.length) {
+      pushNativeConfig();
       try { if (window.AthanNative.setVoice) window.AthanNative.setVoice(settings.voice); } catch {}
       window.AthanNative.schedule(JSON.stringify(out));
       lastNativeSync = Date.now();
@@ -581,6 +595,7 @@ function paintZone() {
 
 function applyZone() {
   setZoneShift(zoneShiftFor(settings));
+  setHour12(settings.hour12);
   cache.key = '';
   paintZone();
   renderPrayer();
@@ -680,6 +695,13 @@ function wireSettings() {
     toast('صوت الأذان: ' + voice().name);
   });
   $$('#madhab-seg button').forEach(b => b.addEventListener('click', () => { set('madhab', Number(b.dataset.madhab)); renderPrayer(); }));
+  $$('#hour-seg button').forEach(b => b.addEventListener('click', () => {
+    set('hour12', b.dataset.hour12 === '1');
+    setHour12(settings.hour12);
+    renderPrayer();
+    renderTables();
+    toast(settings.hour12 ? 'الوقت بنظام ١٢ ساعة' : 'الوقت بنظام ٢٤ ساعة');
+  }));
   const offBox = $('#offsets-list');
   if (offBox) offBox.addEventListener('click', e => {
     const b = e.target.closest('button[data-off]');
@@ -907,6 +929,7 @@ function showInstallCard() {
 /* ---------------- تشغيل ---------------- */
 async function boot() {
   setZoneShift(zoneShiftFor(settings));
+  setHour12(settings.hour12);
   bootAt = shiftedNow().getTime();      // أي صلاة وقتها عدّى قبل كده مش هترنّ تاني
   syncScheduledAdhanSwitch();
   pushVolumeToNative();                  // نوصل مستوى صوت التجربة لأندرويد
@@ -935,6 +958,7 @@ async function boot() {
     try {
       document.getElementById('install-card')?.remove();
       paintNativeHints();
+      pushNativeConfig();
       window.AthanNative.getAdhanState?.();
       checkAppUpdate();
       pushVolumeToNative();
@@ -985,6 +1009,7 @@ document.addEventListener('setting', e => {
   if (['tzMode', 'tzOffset', 'dstMode'].includes(e.detail.key)) { applyZone(); return; }
   if (['method', 'madhab', 'lat', 'lng', 'offsets'].includes(e.detail.key)) {
     renderPrayer();
+    pushNativeConfig();
     forceNativeSync();
     try { renderTables(); } catch {}
   }

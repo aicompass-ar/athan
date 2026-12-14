@@ -247,9 +247,16 @@ export function previousPrayer(times, now = new Date()) {
   return prev;
 }
 
-const fmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
+let hour12 = true;
+/** بيختار بين 12 ساعة (ص/م) و24 ساعة؛ الافتراضي 12. */
+export function setHour12(on) { hour12 = !!on; }
+
 export function formatTime(d) {
-  return d ? fmt.format(d) : '—';
+  if (!d) return '—';
+  const h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0');
+  if (!hour12) return `${String(h).padStart(2, '0')}:${m}`;
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return `${hh}:${m} ${h < 12 ? 'ص' : 'م'}`;
 }
 
 export function formatCountdown(ms) {

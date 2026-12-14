@@ -9,6 +9,7 @@ export const DEFAULTS = {
   monthCalendar: 'hijri',
   hijriOffset: 0,
   madhab: 1,
+  hour12: true,        // عرض الوقت 12 ساعة (ص/م) أو 24 ساعة
   adhanOn: true,
   voice: 'abdulbasit',
   adhanVolume: 1,     // مستوى صوت الأذان جوّه التطبيق (0 لـ 1)
@@ -56,6 +57,7 @@ settings.offsets = OFFSET_KEYS.reduce((acc, k) => {
 
 // فرق التوقيت اليدوي في حدود المنطق (-12:00 … +14:00) وعلى نص ساعة
 settings.tzOffset = Math.max(-720, Math.min(840, Math.round(Number(settings.tzOffset || 0) / 30) * 30));
+if (typeof settings.hour12 !== 'boolean') settings.hour12 = true;
 if (settings.tzMode !== 'manual') settings.tzMode = 'auto';
 if (settings.dstMode !== 'off') settings.dstMode = 'auto';
 if (settings.monthCalendar !== 'gregorian') settings.monthCalendar = 'hijri';
