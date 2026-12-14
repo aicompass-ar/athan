@@ -283,6 +283,12 @@ function pushNativeConfig() {
   } catch {}
 }
 
+/* وقت المنبه: بنقرّب لفوق لأقرب دقيقة، عشان الأذان مايسبقش الوقت أبدًا */
+function alarmMs(d) {
+  const real = d.getTime() - zoneShift() * 60000;
+  return Math.ceil(real / 60000) * 60000;
+}
+
 function syncNative(times, tomorrow) {
   try {
     if (!window.AthanNative || typeof window.AthanNative.schedule !== 'function') return;
@@ -292,9 +298,8 @@ function syncNative(times, tomorrow) {
     for (const p of PRAYERS) {
       if (p.notPrayer) continue;
       // المنبه بيتظبط على اللحظة الحقيقية، مش على ساعة العرض
-      const un = t => t.getTime() - zoneShift() * 60000;
-      if (times && times[p.key]) out.push({ name: p.name, at: un(times[p.key]) });
-      if (tomorrow && tomorrow[p.key]) out.push({ name: p.name, at: un(tomorrow[p.key]) });
+      if (times && times[p.key]) out.push({ name: p.name, at: alarmMs(times[p.key]) });
+      if (tomorrow && tomorrow[p.key]) out.push({ name: p.name, at: alarmMs(tomorrow[p.key]) });
     }
     if (out.length) {
       pushNativeConfig();
@@ -319,7 +324,7 @@ function checkAdhan(times, now) {
     if (diff >= 0 && diff < CATCHUP_MS && !fired.has(id)) {
       markFired(id);
       // Don't play a second copy in the WebView when Android owns this alarm.
-      const realAt = at.getTime() - zoneShift() * 60000;
+      const realAt = alarmMs(at);
       if (window.AthanNative?.handlesScheduledAdhan?.(realAt)) continue;
       if (typeof window.AthanNative?.playScheduledFallback === 'function') {
         window.AthanNative.playScheduledFallback(p.name, realAt);

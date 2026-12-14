@@ -218,7 +218,7 @@ export function computeTimes(date, lat, lng, { method = 'egypt', madhab = 1 } = 
   return {
     fajr: at(fajr),
     sunrise: at(sunrise),
-    dhuhr: at(noon + 1 / 60),
+    dhuhr: at(noon),
     asr: at(asr),
     maghrib: at(maghrib),
     isha: at(isha),
@@ -253,7 +253,10 @@ export function setHour12(on) { hour12 = !!on; }
 
 export function formatTime(d) {
   if (!d) return '—';
-  const h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0');
+  // بنقرّب لفوق لأقرب دقيقة: الوقت المعروض مايسبقش الوقت الحقيقي أبدًا
+  const total = Math.ceil((d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 60);
+  const mins = ((total % 1440) + 1440) % 1440;
+  const h = Math.floor(mins / 60), m = String(mins % 60).padStart(2, '0');
   if (!hour12) return `${String(h).padStart(2, '0')}:${m}`;
   const hh = h % 12 === 0 ? 12 : h % 12;
   return `${hh}:${m} ${h < 12 ? 'ص' : 'م'}`;
