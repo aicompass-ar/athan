@@ -1,19 +1,13 @@
 # المصادر والحقوق
 
-## أصوات الأذان المدمجة جوّه التطبيق (نسخة 2.13)
-
-الست ملفات دي هي الملفات الصوتية الوحيدة اللي جوّه الـAPK، وكل واحد منها مصدره وترخيصه مكتوبين هنا.
+## صوت الأذان المدمج جوّه التطبيق (نسخة 2.17)
 
 | الملف | التسجيل | المصدر | الترخيص |
 |---|---|---|---|
 | `audio/adhan/abdulbasit.mp3` | أذان القاهرة — الشيخ عبد الباسط عبد الصمد | [أذان مساجد العالم](https://archive.org/details/azaan-of-world-mosques_202608) (ملف `Cairo Abdul Baset.mp3`) | Creative Commons Public Domain Mark 1.0 كما هو معلن على صفحة المصدر |
-| `audio/adhan/makkah.mp3` | أذان الحرم المكي — الشيخ علي أحمد ملا | نفس المصدر (ملف `4th Haram Makkah by Mulla.mp3`) | Creative Commons Public Domain Mark 1.0 كما هو معلن على صفحة المصدر |
-| `audio/adhan/madinah.mp3` | أذان المسجد النبوي | [ويكيميديا كومنز](https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg) — تسجيل ejaz215 عبر freesound.org | CC BY 3.0، بذكر المؤلف ejaz215 |
-| `audio/adhan/aqsa.mp3` | أذان المسجد الأقصى — الشيخ ناجي قزاز | [أذان مساجد العالم](https://archive.org/details/azaan-of-world-mosques_202608) (ملف `Al-Aqsa Masjid Naaji Qazzaaz.mp3`) | Creative Commons Public Domain Mark 1.0 كما هو معلن على صفحة المصدر |
-| `audio/adhan/azeez.mp3` | أذان بصوت عاقب عزيز | [ويكيميديا كومنز](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3) — رفعه Atcovi، عمل أصلي | CC0 1.0 (إهداء للملك العام) |
-| `audio/adhan/masjid.mp3` | أذان مسجد (تسجيل منشور باسم «Beautiful adhan») | [ويكيميديا كومنز](https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg) — رفعه Adam-synagda، عمل أصلي | CC0 1.0 (إهداء للملك العام) |
 
-كل الملفات اتحوّلت لمونو 80 kbps من التسجيلات الأصلية، والملفات الأصلية زي ما هي من غير أي تعديل في الصوت نفسه.
+ده الصوت الوحيد جوّه التطبيق. الخمسة التانيين — الحرم المكي، المسجد النبوي، المسجد الأقصى، عاقب عزيز، وأذان مسجد — اتشالوا في 2.17 بطلب من صاحب التطبيق، وأي مستخدم كان مختار واحد منهم بيرجع لصوت عبد الباسط لوحده من غير ما يعمل حاجة.
+الملف اتحوّل لمونو 80 kbps من التسجيل الأصلي، والتسجيل الأصلي زي ما هو من غير أي تعديل في الصوت نفسه.
 الملفان `refaat.mp3` و`qatami.mp3` كانوا في نسخة 2.12 واتشالوا في 2.13 لأن مفيش ترخيص معلن لمصدرهم.
 
 ## أيقونات التطبيق
