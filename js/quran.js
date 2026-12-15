@@ -2,7 +2,8 @@
 import { settings, set, loadJSON, pad3, toast, soloPlay, $ } from './store.js';
 
 const CACHE = 'athan-quran';
-const DKEY = 'athan.downloaded.v1';
+const SKEY2 = 'athan.saved.v2';
+const SMALL = 12 * 1024 * 1024;   // السور الأصغر من كده بنحمّلها الأول وبعدين تشتغل، الأكبر بتشتغل من النت وتتحفظ بالتوازي
 const RKEY = 'athan.resume.v1';
 
 let surahs = [];
@@ -11,8 +12,10 @@ let audio = null;          // العنصر الشغّال دلوقتي
 let idleAudio = null;      // العنصر التاني: بيحمّل السورة الجاية
 let currentSurah = null;
 let repeatOne = false;
-let downloaded = new Set();
-let loading = false;
+let savedIdx = {};          // رابط الملف المحفوظ -> حجمه بالبايت
+let saving = null;          // التحميل الشغّال دلوقتي: { url, n, rid, ctrl, total, got, done }
+let liveBlobs = new Set();
+let restoreLine = '';
 let resume = null;          // { surah, time }
 let lastSave = 0;
 let switching = false;      // بنبدّل سورة: ممنوع نبلّغ النظام إن ده "وقف"
@@ -33,24 +36,44 @@ function reciter() {
 function surahByN(n) { return surahs.find(s => s.n === n); }
 function surahUrl(n) { return reciter().server + pad3(n) + '.mp3'; }
 
-function loadDownloaded() {
-  try { downloaded = new Set(JSON.parse(localStorage.getItem(DKEY) || '[]')); }
-  catch { downloaded = new Set(); }
+function loadSaved() {
+  try { savedIdx = JSON.parse(localStorage.getItem(SKEY2) || '{}') || {}; } catch { savedIdx = {}; }
 }
-function saveDownloaded() {
-  try { localStorage.setItem(DKEY, JSON.stringify([...downloaded])); } catch {}
+function persistSaved() {
+  try { localStorage.setItem(SKEY2, JSON.stringify(savedIdx)); } catch {}
+}
+function isSaved(n) { return (reciters.length ? surahUrl(n) : '') in savedIdx; }
+function mb(bytes) { return (bytes / 1048576).toFixed(bytes < 10485760 ? 1 : 0).replace('.0', ''); }
+
+/* نطابق المتسجّل مع اللي في الكاش فعلًا (الكاش هو المرجع، ممكن الجهاز يمسح منه) */
+async function reconcileSaved() {
+  try {
+    const cache = await caches.open(CACHE);
+    const live = new Set((await cache.keys()).map(r => r.url));
+    for (const u of Object.keys(savedIdx)) if (!live.has(u)) delete savedIdx[u];
+    for (const u of live) {
+      if (u in savedIdx) continue;
+      const res = await cache.match(u);
+      savedIdx[u] = res ? (await res.blob()).size : 0;
+    }
+    persistSaved();
+  } catch {}
+  renderSurahs($('#surah-search') ? $('#surah-search').value : '');
+  renderSavedList();
 }
 
 export async function initQuran() {
   [surahs, reciters] = await Promise.all([loadJSON('./data/surahs.json'), loadJSON('./data/reciters.json')]);
   try { silence = await loadJSON('./data/surah-silence.json'); } catch { silence = {}; }
   try { rare = await loadJSON('./data/rare.json'); } catch { rare = []; }
-  loadDownloaded();
+  loadSaved();
   try { resume = JSON.parse(localStorage.getItem(RKEY) || 'null'); } catch { resume = null; }
   setupMediaSession();
   renderReciters();
   renderRare();
   renderSurahs('');
+  reconcileSaved();
+  initSavedUI();
   $('#reciter-name').textContent = reciter().short;
   $('#surah-search').addEventListener('input', e => renderSurahs(e.target.value));
   $('#open-reciters').addEventListener('click', () => openSheet('sheet-reciters'));
@@ -182,7 +205,7 @@ function renderSurahs(q) {
         <span class="surah-num">${s.n}</span>
         <span class="surah-name">${s.name}</span>
         <span class="surah-meta">${s.ayahs} آية</span>
-        ${downloaded.has(s.n) ? '<svg class="dl" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+        ${isSaved(s.n) ? '<svg class="dl" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
       `;
       b.addEventListener('click', () => playSurah(s.n));
       li.appendChild(b);
@@ -191,19 +214,91 @@ function renderSurahs(q) {
   if (!list.children.length) list.innerHTML = '<li style="padding:18px;color:#7E93A4;text-align:center">مفيش سورة بالاسم ده</li>';
 }
 
+function gcBlobs() {
+  const keep = new Set([audio && audio.src, idleAudio && idleAudio.src, prefetch.src]);
+  for (const u of [...liveBlobs]) if (!keep.has(u)) { try { URL.revokeObjectURL(u); } catch {} liveBlobs.delete(u); }
+}
+
 async function srcFor(n) {
   const url = surahUrl(n);
   try {
+    gcBlobs();
     const cache = await caches.open(CACHE);
     const hit = await cache.match(url);
     if (hit) {
       const blob = await hit.blob();
-      return URL.createObjectURL(blob);
+      const u = URL.createObjectURL(blob);
+      liveBlobs.add(u);
+      return u;
     }
   } catch {}
   return url;
 }
 
+/* ---------- حفظ السورة كاملة على الموبايل ---------- */
+function paintSaveProgress(job, mode) {
+  if (saving !== job) return;
+  const pct = job.total ? Math.min(99, Math.floor(job.got / job.total * 100)) : 0;
+  const el = $('#player-reciter');
+  if (!el) return;
+  el.textContent = mode === 'wait'
+    ? `بنحمّل السورة قبل ما تشتغل… ${pct}٪ من ${mb(job.total)} ميجا`
+    : `بتتحفظ على الموبايل… ${pct}٪ — لحد ما تخلص محتاج نت`;
+}
+
+function cancelSave() {
+  if (saving) { try { saving.ctrl.abort(); } catch {} saving = null; }
+}
+
+async function startSave(n) {
+  cancelSave();
+  const url = surahUrl(n), rid = reciter().id;
+  const ctrl = new AbortController();
+  const res = await fetch(url, { mode: 'cors', signal: ctrl.signal });
+  if (!res.ok || !res.body) throw new Error('http ' + res.status);
+  const total = Number(res.headers.get('content-length')) || 0;
+  const job = { url, n, rid, ctrl, total, got: 0, mode: 'bg' };
+  saving = job;
+  const counted = res.body.pipeThrough(new TransformStream({
+    transform(chunk, c) { job.got += chunk.length; paintSaveProgress(job, job.mode); c.enqueue(chunk); },
+  }));
+  job.done = (async () => {
+    const cache = await caches.open(CACHE);
+    const headers = { 'content-type': 'audio/mpeg' };
+    if (total) headers['content-length'] = String(total);
+    await cache.put(url, new Response(counted, { headers }));
+    if (total && job.got !== total) { await cache.delete(url); throw new Error('short'); }
+    savedIdx[url] = job.got; persistSaved();
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+    return job;
+  })();
+  job.done.then(() => {
+    if (saving === job) saving = null;
+    if ($('#player-reciter') && currentSurah) $('#player-reciter').textContent = reciter().name;
+    renderSurahs($('#surah-search').value); renderSavedList(); paintDownloadState();
+  }, () => { if (saving === job) saving = null; });
+  return job;
+}
+
+/* لما التحميل يخلص والسورة لسه شغّالة من النت، نبدّلها للنسخة المحفوظة من نفس النقطة */
+async function swapToSaved(job, tries = 0) {
+  try {
+    await job.done;
+    if (!audio || !currentSurah || currentSurah.n !== job.n || reciter().id !== job.rid || rareIndex >= 0) return;
+    if (!/^https?:/.test(audio.src || '')) return;          // شغّالة من المحفوظ فعلًا
+    if (switching || handoffArmed) { if (tries < 20) setTimeout(() => swapToSaved(job, tries + 1), 500); return; }
+    const el = audio;
+    const t = el.currentTime, wasPlaying = !el.paused;
+    if (isFinite(el.duration) && el.duration - t < 4) return; // قربت تخلص
+    switching = true;
+    el.src = await srcFor(job.n);
+    el.addEventListener('loadedmetadata', () => {
+      try { el.currentTime = t; } catch {}
+      if (wasPlaying) el.play().catch(() => {}); else switching = false;
+    }, { once: true });
+    toast('السورة اتحفظت — هتكمّل من غير نت');
+  } catch {}
+}
 
 /* ---------- عنصرين صوت: واحد بيشتغل وواحد بيحمّل اللي بعده ---------- */
 function makeEl() {
@@ -302,6 +397,7 @@ function handoff() {
     paintPlaying(true);
     paintDownloadState();
     handoffArmed = false;
+    if (!isSaved(n)) startSave(n).then(j => swapToSaved(j), () => {});
     prefetchNext(nextN(n));
     setTimeout(() => { updateMetadata(); setPlaybackState('playing'); syncPositionState(); }, 300);
   };
@@ -417,14 +513,35 @@ export async function playSurah(n, keepPlaying = false) {
   $('#player-toggle').disabled = true;
   updateMetadata();                        // الميتاداتا قبل المصدر
   try {
-    audio.src = await srcFor(n);
+    cancelSave();
+    $('#player-reciter').textContent = reciter().name;
+    let src = await srcFor(n);
+    if (/^https?:/.test(src)) {
+      // مش محفوظة: نبدأ تحميل السورة كاملة، والصغيرة بنستناها عشان تشتغل من المحفوظ
+      let job = null;
+      try { job = await startSave(n); } catch (e) { job = null; }
+      if (job && job.total && job.total <= SMALL) {
+        job.mode = 'wait';
+        audio.pause();
+        paintSaveProgress(job, 'wait');
+        await job.done;
+        src = await srcFor(n);
+      } else if (job) {
+        job.mode = 'bg';
+        swapToSaved(job);
+      }
+    }
+    if (currentSurah.n !== n) return;     // اتغيّرت السورة وإحنا بنحمّل
+    audio.src = src;
     audio.loop = repeatOne;
     await audio.play();
     paintPlaying(true);
   } catch (err) {
+    if (!currentSurah || currentSurah.n !== n) return;   // سورة تانية اتشغّلت: دي مش غلطة
     switching = false;
     paintPlaying(false);
-    toast('محتاج نت عشان تشغّل السورة');
+    if ($('#player-reciter')) $('#player-reciter').textContent = reciter().name;
+    toast('محتاج نت عشان تحمّل السورة دي أول مرة');
   } finally {
     $('#player-toggle').disabled = false;
   }
@@ -515,36 +632,76 @@ function startSeek(e) {
 function paintDownloadState() {
   const btn = $('#player-download');
   btn.classList.toggle('stream-only', Boolean(rare[rareIndex]?.streamOnly));
-  const has = currentSurah && downloaded.has(currentSurah.n);
+  const has = currentSurah && rareIndex < 0 && isSaved(currentSurah.n);
   btn.classList.toggle('is-ok', !!has);
-  btn.setAttribute('aria-label', has ? 'السورة محمّلة' : 'تحميل السورة للاستماع بدون نت');
+  btn.setAttribute('aria-label', has ? 'السورة محفوظة على الموبايل' : 'حفظ السورة على الموبايل');
 }
 
 async function downloadCurrent() {
-  if (!currentSurah || loading) return;
+  if (!currentSurah || rareIndex >= 0) return;
   const n = currentSurah.n;
-  if (downloaded.has(n)) { toast('السورة دي محمّلة بالفعل'); return; }
-  loading = true;
-  toast('بنحمّل سورة ' + currentSurah.name + '…');
+  if (isSaved(n)) { toast('السورة دي محفوظة على الموبايل'); return; }
+  if (saving && saving.n === n) { toast('السورة بتتحفظ دلوقتي'); return; }
   try {
-    const url = surahUrl(n);
-    const res = await fetch(url, { mode: 'cors' });
-    if (!res.ok) throw new Error('bad');
+    const job = await startSave(n);
+    job.mode = 'bg';
+    toast('بنحفظ سورة ' + currentSurah.name + '…');
+    swapToSaved(job);
+  } catch { toast('التحميل فشل. اتأكد من النت وجرّب تاني'); }
+}
+
+/* ---------- المحفوظات: إيه اللي على الموبايل وحجمه ومسحه ---------- */
+function savedItems() {
+  return Object.entries(savedIdx).map(([url, bytes]) => {
+    const r = reciters.find(x => url.startsWith(x.server));
+    const n = parseInt(url.split('/').pop(), 10);
+    const s = surahByN(n);
+    return { url, bytes, name: (s ? 'سورة ' + s.name : url) + (r ? ' — ' + r.short : '') };
+  }).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+}
+
+function renderSavedList() {
+  const sum = $('#saved-summary'), box = $('#saved-list'), clear = $('#saved-clear');
+  if (!sum || !box) return;
+  const items = savedItems();
+  const total = items.reduce((a, b) => a + b.bytes, 0);
+  sum.textContent = items.length ? `${items.length} سورة محفوظة — حوالي ${mb(total)} ميجا` : 'مفيش سور محفوظة على الموبايل.';
+  clear.hidden = !items.length;
+  box.innerHTML = '';
+  items.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'off-row';
+    row.innerHTML = '<span class="off-name"></span><button class="ghost-btn" type="button">مسح</button>';
+    row.firstChild.textContent = `${it.name} · ${mb(it.bytes)} م`;
+    row.lastChild.addEventListener('click', () => removeSaved([it.url]));
+    box.appendChild(row);
+  });
+}
+
+async function removeSaved(urls) {
+  try {
     const cache = await caches.open(CACHE);
-    await cache.put(url, res.clone());
-    downloaded.add(n);
-    saveDownloaded();
-    paintDownloadState();
-    renderSurahs($('#surah-search').value);
-    toast('تم التحميل — تسمعها بدون نت');
-  } catch (e) {
-    toast('التحميل فشل. اتأكد من النت وجرّب تاني');
-  } finally {
-    loading = false;
-  }
+    for (const u of urls) { await cache.delete(u); delete savedIdx[u]; }
+    persistSaved();
+  } catch {}
+  renderSavedList(); renderSurahs($('#surah-search').value); paintDownloadState();
+  toast('اتمسح من الموبايل');
+}
+
+function initSavedUI() {
+  const clear = $('#saved-clear');
+  if (!clear) return;
+  let armed = 0;
+  clear.addEventListener('click', () => {
+    if (!armed || Date.now() - armed > 4000) { armed = Date.now(); clear.textContent = 'دوس تاني للتأكيد'; setTimeout(() => { clear.textContent = 'امسح كل السور المحفوظة'; armed = 0; }, 4000); return; }
+    armed = 0; clear.textContent = 'امسح كل السور المحفوظة';
+    removeSaved(Object.keys(savedIdx));
+  });
+  renderSavedList();
 }
 
 function closePlayer() {
+  cancelSave();
   rareIndex = -1;
   renderRare();
   if (audio) { audio.pause(); audio.removeAttribute('src'); }

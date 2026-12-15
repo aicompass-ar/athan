@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المؤذن">
-<link rel="stylesheet" href="./css/fonts.css?v=84">
-<link rel="stylesheet" href="./css/app.css?v=84">
+<link rel="stylesheet" href="./css/fonts.css?v=85">
+<link rel="stylesheet" href="./css/app.css?v=85">
 </head>
 <body>
 <div class="app">
@@ -230,7 +230,7 @@
     <div class="sheet-body" role="dialog" aria-label="الإعدادات">
       <div class="sheet-handle"></div>
       <h2>الإعدادات</h2>
-      <p class="field-hint" id="athan-version">واجهة 84</p>
+      <p class="field-hint" id="athan-version">واجهة 85</p>
 
       <div class="field">
         <label for="month-calendar">تقويم جدول الشهر</label>
@@ -324,6 +324,14 @@
       </div>
 
       <div class="field">
+        <label>السور المحفوظة على الموبايل</label>
+        <p class="field-hint" id="saved-summary">…</p>
+        <div class="offsets-list" id="saved-list"></div>
+        <p class="field-hint">أي سورة بتشغّلها بتتحفظ كاملة، وبعد كده بتشتغل من غير نت. امسح اللي مش محتاجه عشان توفّر مساحة.</p>
+        <button class="ghost-btn wide" id="saved-clear" type="button" hidden>امسح كل السور المحفوظة</button>
+      </div>
+
+      <div class="field">
         <label id="volume-label" for="volume-range">مستوى صوت الأذان</label>
         <div class="vol-row">
           <button class="off-btn" id="vol-down" type="button" aria-label="قلّل الصوت">−</button>
@@ -373,7 +381,7 @@
 <script>
 (function () {
   if (!('serviceWorker' in navigator)) return;
-  var build = 'athan-shell-v84';
+  var build = 'athan-shell-v85';
   var refreshing = false;
   function checkController() {
     var worker = navigator.serviceWorker.controller;
@@ -405,6 +413,6 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) update(); });
 })();
 </script>
-<script type="module" src="./js/app.js?v=84"></script>
+<script type="module" src="./js/app.js?v=85"></script>
 </body>
 </html>
