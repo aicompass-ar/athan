@@ -353,13 +353,10 @@ function paintVoicePlace() {
 }
 
 function paintAutoPlace() {
-  $$('[data-auto]').forEach(b => {
-    const on = (b.dataset.auto === '1') === !!settings.autoPlace;
-    b.classList.toggle('is-on', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
+  // التحديد التلقائي اتشال من الشاشة: الموقع يدوي دايمًا، ومفيش أي طلب لموقعك.
+  if (settings.autoPlace) set('autoPlace', false);
   const ul = $('#use-location');
-  if (ul) ul.hidden = !settings.autoPlace;
+  if (ul) ul.hidden = true;
 }
 
 function paintCustomAdhan() {
@@ -841,13 +838,7 @@ function wireSettings() {
   $('#test-adhan').addEventListener('click', e => { if (e.isTrusted) toggleAdhanPreview(); });
   $('#adhan-fix')?.addEventListener('click', () => { window.AthanNative?.openExactAlarmSettings?.(); });
   $('#use-location').addEventListener('click', useMyLocation);
-  $$('[data-auto]').forEach(b => b.addEventListener('click', () => {
-    const auto = b.dataset.auto === '1';
-    set('autoPlace', auto);
-    paintAutoPlace();
-    if (auto) toast('هنجيب موقعك من الموبايل لما تدوس «حدّد موقعي»');
-    else toast('المواقيت على المدينة اللي اخترتها');
-  }));
+  // الأزرار دي اتشالت من الشاشة؛ الكود سايب مكانه لو رجعنا للاختيار يومًا ما.
 }
 
 function useMyLocation() {
@@ -927,7 +918,7 @@ function paintNativeHints() {
   if (apkCard) apkCard.hidden = inNativeApp();
   if (inNativeApp()) {
     // على أندرويد تحديد الموقع من الجهاز مش شغال، فنشيله بدل ما نوعد بحاجة مبتحصلش
-    const ul = $('#use-location'); if (ul) ul.hidden = !settings.autoPlace;
+    const ul = $('#use-location'); if (ul) ul.hidden = true;
     const ah = $('#auto-hint'); if (ah) ah.hidden = true;
   }
   if (typeof window.AthanNative?.playScheduledFallback === 'function') {
