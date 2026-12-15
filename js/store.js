@@ -30,11 +30,16 @@ export const OFFSET_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 export const OFFSET_LIMIT = 30;
 
 export const VOICES = [
-  { id: 'abdulbasit', name: 'الشيخ عبد الباسط عبد الصمد', file: './audio/adhan/abdulbasit.mp3' },
-  { id: 'banna',      name: 'الشيخ محمود علي البنا',       file: './audio/adhan/banna.mp3' },
-  { id: 'mulla',      name: 'الشيخ علي أحمد ملا — الحرم المكي', file: './audio/adhan/mulla.mp3' },
-  { id: 'refaat',     name: 'الشيخ محمد رفعت — أذان القاهرة',   file: './audio/adhan/refaat.mp3' },
-  { id: 'qatami',     name: 'الشيخ ناصر القطامي',              file: './audio/adhan/qatami.mp3' },
+  { id: 'abdulbasit', name: 'الشيخ عبد الباسط عبد الصمد', place: 'أذان القاهرة',        file: './audio/adhan/abdulbasit.mp3' },
+  { id: 'banna',      name: 'الشيخ محمود علي البنا',       place: 'أذان القاهرة',        file: './audio/adhan/banna.mp3' },
+  { id: 'mulla',      name: 'الشيخ علي بن أحمد ملا',        place: 'الحرم المكي — مكة',    file: './audio/adhan/mulla.mp3' },
+  { id: 'refaat',     name: 'الشيخ محمد رفعت',             place: 'أذان القاهرة',        file: './audio/adhan/refaat.mp3' },
+  { id: 'qatami',     name: 'الشيخ ناصر القطامي',           place: '',                   file: './audio/adhan/qatami.mp3' },
+  { id: 'numan',      name: 'الشيخ عبدالملك النعمان',        place: 'المسجد النبوي — المدينة المنورة', file: './audio/adhan/numan.mp3' },
+  { id: 'khashoggi',  name: 'الشيخ عبدالرحمن خاشقجي',        place: 'المسجد النبوي — المدينة المنورة', file: './audio/adhan/khashoggi.mp3' },
+  { id: 'sattar',     name: 'الشيخ حسن عبد الستار',          place: 'المسجد النبوي — المدينة المنورة', file: './audio/adhan/sattar.mp3' },
+  { id: 'amulla',     name: 'الشيخ عبدالملك الملا',          place: 'مكة المكرمة',          file: './audio/adhan/amulla.mp3' },
+  { id: 'diyuli',     name: 'الشيخ سامي ديولي',             place: 'المسجد النبوي — المدينة المنورة', file: './audio/adhan/diyuli.mp3' },
 ];
 
 function read() {

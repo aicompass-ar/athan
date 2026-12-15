@@ -343,6 +343,15 @@ function checkAdhan(times, now) {
 let adhanPreview = null;
 let customAdhanName = '';
 
+/* سطر تحت الاسم يقول المكان، عشان الاختيار يبقى ممكن من غير ما يسمع العشرة */
+function paintVoicePlace() {
+  const el = $('#voice-place');
+  if (!el) return;
+  if (settings.voice === 'custom') { el.textContent = customAdhanName || 'ملف من موبايلك'; return; }
+  const v = VOICES.find(x => x.id === settings.voice);
+  el.textContent = v && v.place ? v.place : '';
+}
+
 function paintCustomAdhan() {
   const field = $('#custom-adhan-field');
   if (field) field.hidden = !inNativeApp();
@@ -517,6 +526,7 @@ function fillSettings() {
     o.value = 'custom'; o.textContent = 'أذان من موبايلك (ملف)';
     vSel.appendChild(o);
   }
+  paintVoicePlace();
   const monthCal = $('#month-calendar');
   if (monthCal) monthCal.value = settings.monthCalendar;
   const hijriOffset = $('#hijri-offset');
@@ -741,6 +751,7 @@ function wireSettings() {
     }
     set('voice', e.target.value);
     try { if (window.AthanNative && window.AthanNative.setVoice) window.AthanNative.setVoice(e.target.value); } catch {}
+    paintVoicePlace();
     toast('صوت الأذان: ' + (e.target.value === 'custom' ? (customAdhanName || 'ملفك') : voice().name));
   });
 
