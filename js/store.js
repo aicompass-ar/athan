@@ -4,7 +4,7 @@ const SKEY = 'athan.settings.v1';
 export const DEFAULTS = {
   lat: 30.42,
   lng: 31.20,
-  place: 'زاوية النجار — قليوب',
+  place: '',            // مفيش مكان افتراضي: المستخدم لازم يختار مرة
   method: 'egypt',
   monthCalendar: 'hijri',
   hijriOffset: 0,
@@ -54,6 +54,13 @@ settings.offsets = OFFSET_KEYS.reduce((acc, k) => {
   acc[k] = Math.max(-OFFSET_LIMIT, Math.min(OFFSET_LIMIT, isFinite(v) ? Math.round(v) : 0));
   return acc;
 }, {});
+
+// إعدادات متسجلة قبل الإصدار ده: المكان الافتراضي القديم مش اختيار، فنسأل مرة
+const OLD_DEFAULT_PLACE = 'زاوية النجار — قليوب';
+if (typeof settings.placeChosen !== 'boolean') {
+  settings.placeChosen = !!(settings.place && settings.place !== OLD_DEFAULT_PLACE);
+  if (!settings.placeChosen) settings.place = '';
+}
 
 // فرق التوقيت اليدوي في حدود المنطق (-12:00 … +14:00) وعلى نص ساعة
 settings.tzOffset = Math.max(-720, Math.min(840, Math.round(Number(settings.tzOffset || 0) / 30) * 30));

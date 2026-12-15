@@ -176,12 +176,14 @@ function renderMonth() {
 
 let tableDay;
 function renderTables() {
+  if (!settings.placeChosen) return;
   renderWeek(); renderMonth();
   tableDay = shiftedNow().toDateString();
 }
 
 /* ---------- شاشة الصلاة ---------- */
 function renderPrayer() {
+  if (!settings.placeChosen) return;
   const { times, tomorrow } = getTimes();
   const now = shiftedNow();
 
@@ -204,7 +206,7 @@ function renderPrayer() {
   $('#toggle-notify').setAttribute('aria-checked', String(!!settings.notify));
   paintZone();
   const csEl = $('#country-select');
-  if (csEl) csEl.value = findCountry(settings.country) ? settings.country : 'auto';
+  if (csEl) csEl.value = findCountry(settings.country) ? settings.country : (inNativeApp() ? '' : 'auto');
   const cityEl = $('#city-select');
   if (cityEl) {
     const cSel = findCountry(settings.country);
@@ -218,6 +220,7 @@ function renderPrayer() {
 let shownNext = '';
 
 function tick() {
+  if (!settings.placeChosen) return;
   const { times, tomorrow } = getTimes();
   const now = shiftedNow();
   if (timesKey() !== cache.key) { renderPrayer(); return; }
@@ -273,6 +276,7 @@ function paintAdhanHint() {
 
 /* بنبعت المكان وطريقة الحساب للتطبيق، عشان يحسب المواقيت لوحده بدون نت وبدون ما الصفحة تفتح */
 function pushNativeConfig() {
+  if (!settings.placeChosen) return;
   try {
     if (!window.AthanNative || typeof window.AthanNative.setConfig !== 'function') return;
     window.AthanNative.setConfig(JSON.stringify({
@@ -290,6 +294,7 @@ function alarmMs(d) {
 }
 
 function syncNative(times, tomorrow) {
+  if (!settings.placeChosen) return;
   try {
     if (!window.AthanNative || typeof window.AthanNative.schedule !== 'function') return;
     const tzNow = new Date().getTimezoneOffset() + '|' + zoneShift();
@@ -526,9 +531,10 @@ function wireVolume() {
 function fillCountrySelect() {
   const cs = $('#country-select');
   if (!cs) return;
-  cs.innerHTML = '<option value="auto">تلقائي — موقع الجهاز</option>' +
-    COUNTRIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-  cs.value = findCountry(settings.country) ? settings.country : 'auto';
+  // على أندرويد مفيش اختيار تلقائي من الجهاز: لازم المستخدم يختار بنفسه
+  const first = inNativeApp() ? '<option value="" disabled>اختار الدولة</option>' : '<option value="auto">تلقائي — موقع الجهاز</option>';
+  cs.innerHTML = first + COUNTRIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  cs.value = findCountry(settings.country) ? settings.country : (inNativeApp() ? '' : 'auto');
   fillCitySelect(cs.value);
 }
 
@@ -537,7 +543,7 @@ function fillCitySelect(countryId) {
   if (!citySel) return;
   const c = findCountry(countryId);
   if (!c) {
-    citySel.innerHTML = '<option>موقعك الحالي</option>';
+    citySel.innerHTML = inNativeApp() ? '<option>اختار الدولة الأول</option>' : '<option>موقعك الحالي</option>';
     citySel.disabled = true;
     return;
   }
@@ -557,6 +563,7 @@ function applyCity(countryId, cityIdx) {
   }
   const i = Math.min(Math.max(0, Number(cityIdx) || 0), c.cities.length - 1);
   const city = c.cities[i];
+  const first = !settings.placeChosen;
   set('lat', Number(city[1]));
   set('lng', Number(city[2]));
   set('place', city[0] + ' — ' + c.name);
@@ -565,6 +572,8 @@ function applyCity(countryId, cityIdx) {
   set('country', c.id);
   set('city', String(i));
   applyZone();
+  set('placeChosen', true);
+  if (first) { renderPrayer(); try { renderTables(); } catch {} forceNativeSync(); }
   toast('المواقيت اتحسبت على ' + city[0] + ' — ' + c.name);
 }
 
@@ -775,6 +784,7 @@ function useMyLocation() {
   toast('بندوّر على موقعك…');
   navigator.geolocation.getCurrentPosition(
     pos => {
+      set('placeChosen', true);
       set('lat', pos.coords.latitude);
       set('lng', pos.coords.longitude);
       set('place', 'موقعك الحالي');
@@ -844,6 +854,11 @@ function paintArmedLine() {
 function paintNativeHints() {
   const apkCard = document.getElementById('apk-card');
   if (apkCard) apkCard.hidden = inNativeApp();
+  if (inNativeApp()) {
+    // على أندرويد تحديد الموقع من الجهاز مش شغال، فنشيله بدل ما نوعد بحاجة مبتحصلش
+    const ul = $('#use-location'); if (ul) ul.hidden = true;
+    const ah = $('#auto-hint'); if (ah) ah.hidden = true;
+  }
   if (typeof window.AthanNative?.playScheduledFallback === 'function') {
     $('#volume-label').textContent = 'مستوى صوت تجربة الأذان';
     $('#adhan-volume-hint').textContent = 'الأذان في ميعاده بيتبع مستوى صوت الرنين. في الصامت أو الاهتزاز مش هيطلع صوت.';
@@ -934,6 +949,36 @@ function showInstallCard() {
 }
 
 /* ---------------- تشغيل ---------------- */
+/* ---------- أول تشغيل: لازم المستخدم يختار بلده ومدينته قبل أي مواقيت ---------- */
+function showPlaceGate() {
+  if (settings.placeChosen || document.getElementById('place-gate')) return;
+  const g = document.createElement('div');
+  g.id = 'place-gate';
+  g.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0F2436;color:#f3ecd8;display:flex;flex-direction:column;justify-content:center;padding:28px;gap:14px;overflow:auto';
+  g.innerHTML = '<h2 style="margin:0;font:800 22px Cairo,sans-serif">اختار مكانك</h2>' +
+    '<p style="margin:0;font:400 15px/1.8 Cairo,sans-serif">المواقيت بتتحسب على مدينتك. اختارها مرة واحدة وهنفتكرها.</p>' +
+    '<select id="gate-country" style="min-height:52px;font:600 16px Cairo,sans-serif;border-radius:14px;padding:0 12px"></select>' +
+    '<select id="gate-city" style="min-height:52px;font:600 16px Cairo,sans-serif;border-radius:14px;padding:0 12px" disabled><option value="">اختار المدينة</option></select>' +
+    '<button id="gate-ok" class="primary-btn" disabled>تأكيد</button>';
+  document.body.appendChild(g);
+  const cs = g.querySelector('#gate-country'), ci = g.querySelector('#gate-city'), ok = g.querySelector('#gate-ok');
+  cs.innerHTML = '<option value="">اختار الدولة</option>' + COUNTRIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  const upd = () => { ok.disabled = !(cs.value && ci.value !== ''); };
+  cs.addEventListener('change', () => {
+    const c = findCountry(cs.value);
+    ci.innerHTML = '<option value="">اختار المدينة</option>' + (c ? c.cities.map((x, i) => `<option value="${i}">${x[0]}</option>`).join('') : '');
+    ci.disabled = !c; upd();
+  });
+  ci.addEventListener('change', upd);
+  ok.addEventListener('click', () => {
+    if (ok.disabled) return;
+    applyCity(cs.value, ci.value);
+    fillSettings();
+    fillCountrySelect();
+    g.remove();
+  });
+}
+
 async function boot() {
   setZoneShift(zoneShiftFor(settings));
   setHour12(settings.hour12);
@@ -944,6 +989,7 @@ async function boot() {
   wireSettings();
   fillCountrySelect();
   wireNav();
+  showPlaceGate();
   renderPrayer();
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => {
