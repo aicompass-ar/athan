@@ -1,108 +1,93 @@
 [
- {
-  "id": "rare1",
-  "reciter": "محمد رفعت",
-  "label": "سورة الطلاق — نسخة الإذاعة",
-  "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/original-mohammedrefat/65%20%D8%A7%D9%84%D8%B7%D9%84%D8%A7%D9%82%201-7%20%20%D9%86%D8%B3%D8%AE%D8%A9%20%D8%A7%D9%84%D8%A7%D8%B0%D8%A7%D8%B9%D8%A9%282%29.mp3",
-  "dur": 1229
- },
- {
-  "id": "rare2",
-  "reciter": "محمد رفعت",
-  "label": "سورة الجن — نسخة إذاعة القرآن الكريم",
-  "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/original-mohammedrefat/72-1%20%D8%A7%D9%84%D8%AC%D9%86%201-28%20%D9%86%D8%B3%D8%AE%D8%A9%20%D8%A7%D8%B0%D8%A7%D8%B9%D8%A9%20%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85.mp3",
-  "dur": 1667
- },
- {
-  "id": "rare3",
-  "reciter": "محمد رفعت",
-  "label": "سورة الرحمن — التلاوة الثالثة (صوت القاهرة)",
-  "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/original-mohammedrefat/55-3%20%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86%201-78%20%D8%A7%D9%84%D8%AA%D9%84%D8%A7%D9%88%D8%A9%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB%D8%A9%20-%D9%86%D8%B3%D8%AE%D8%A9%20%D8%B5%D9%88%D8%AA%20%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9.mp3",
-  "dur": 1746
- },
- {
-  "id": "rare4",
-  "reciter": "محمد رفعت",
-  "label": "سورة الحديد 9-12",
-  "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/original-mohammedrefat/57%20%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF%209-12.mp3",
-  "dur": 643
- },
- {
-  "id": "rare5",
-  "reciter": "كامل يوسف البهتيمي",
-  "label": "من أواخر يوسف وبداية الرعد — إذاعة بغداد الدولية، الستينات",
-  "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/kamelyossofalbahtimym3raj/383--%D9%85%D9%86%20%D8%A7%D9%88%D8%A7%D8%AE%D8%B1%20%D8%B3%D9%88%D8%B1%D8%A9%20%D9%8A%D9%88%D8%B3%D9%81%20%D9%88%20%D8%A8%D8%AF%D8%A7%D9%8A%D8%A9%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B1%D8%B9%D8%AF%20%D9%85%D9%86%20%D8%A7%D8%B0%D8%A7%D8%B9%D8%A9%20%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF%20%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A%D8%A9%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B3%D8%AA%D9%8A%D9%86%D8%A7%D8%AA-%20%D8%A5%D8%B0%D8%A7%D8%B9%D9%8A%D8%A9.mp3",
-  "dur": 1229
- },
- {
-  "id": "rare6",
-  "reciter": "كامل يوسف البهتيمي",
-  "label": "سورة مريم 41-76 — إذاعية",
-  "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/kamelyossofalbahtimym3raj/375--%D9%85%D8%B1%D9%8A%D9%85%2041-76%20-%20%D8%A5%D8%B0%D8%A7%D8%B9%D9%8A%D8%A9.mp3",
-  "dur": 1739
- },
- {
-  "id": "rare7",
-  "reciter": "كامل يوسف البهتيمي",
-  "label": "من الضحى إلى العاديات — الختمة المجودة",
-  "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/kamelyossofalbahtimym3raj/381--%D9%85%D9%86%20%D8%A7%D9%84%D8%B6%D8%AD%D9%89%20%D8%A5%D9%84%D9%89%20%D8%A7%D9%84%D8%B9%D8%A7%D8%AF%D9%8A%D8%A7%D8%AA-%20%D8%A7%D9%84%D8%AE%D8%AA%D9%85%D8%A9%20%D8%A7%D9%84%D9%85%D8%AC%D9%88%D8%AF%D8%A9.mp3",
-  "dur": 1734
- },
- {
-  "id": "rare8",
-  "reciter": "كامل يوسف البهتيمي",
-  "label": "سورة هود 24-47 — إذاعية",
-  "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/kamelyossofalbahtimym3raj/385--%D9%87%D9%88%D8%AF%2024-47-%20%D8%A5%D8%B0%D8%A7%D8%B9%D9%8A%D8%A9.mp3",
-  "dur": 1721
- },
- {
-  "id": "rare9",
-  "reciter": "محمد صديق المنشاوي",
-  "label": "سورة النساء 43-87 — المرتل النادر",
-  "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/minshawymortal2026-tilawah.net/11-%D8%B3%D9%88%D8%B1%D8%A9_%D8%A7%D9%84%D9%86%D8%B3%D8%A7%D8%A1_43_87_%D8%A7%D9%84%D9%81%D9%82%D8%B1%D8%A9_11_%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84_%D8%A7%D9%84%D9%86%D8%A7%D8%AF%D8%B1_%D9%84%D9%84%D8%B4%D9%8A%D8%AE_%D8%A7%D9%84%D9%85%D9%86%D8%B4%D8%A7%D9%88%D9%8A_tilawah.net.mp3",
-  "dur": 1145
- },
- {
-  "id": "rare10",
-  "reciter": "محمد صديق المنشاوي",
-  "label": "سورة آل عمران 29-74 — المرتل النادر",
-  "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/minshawymortal2026-tilawah.net/10-%D8%B3%D9%88%D8%B1%D8%A9_%D8%A7%D9%93%D9%84_%D8%B9%D9%85%D8%B1%D8%A7%D9%86_29_74_%D8%A7%D9%84%D9%81%D9%82%D8%B1%D8%A9_10_%D8%A7%D9%84%D8%B4%D9%8A%D8%AE_%D8%A7%D9%84%D9%85%D9%86%D8%B4%D8%A7%D9%88%D9%8A_%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84_%D8%A7%D9%84%D9%86%D8%A7%D8%AF%D8%B1_tilawah.net.mp3",
-  "dur": 1261
- },
- {
-  "id": "rare11",
-  "reciter": "محمد صديق المنشاوي",
-  "label": "سورة الأعراف — المرتل النادر",
-  "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/minshawymortal2026-tilawah.net/18-%D8%B3%D9%88%D8%B1%D8%A9_%D8%A7%D9%84%D8%A7%D9%94%D8%B9%D8%B1%D8%A7%D9%81_26_72_%D8%A7%D9%84%D9%81%D9%82%D8%B1%D8%A9_18_%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84_%D8%A7%D9%84%D9%86%D8%A7%D8%AF%D8%B1_%D9%84%D9%84%D8%B4%D9%8A%D8%AE_%D8%A7%D9%84%D9%85%D9%86%D8%B4%D8%A7%D9%88%D9%8A_tilawah.net.mp3",
-  "dur": 1267
- },
- {
-  "id": "rare12",
-  "reciter": "محمد رفعت",
-  "label": "سورة الحشر 2-4",
-  "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/original-mohammedrefat/59%20%D8%A7%D9%84%D8%AD%D8%B4%D8%B1%202-4.mp3",
-  "dur": 322
- },
- {
-  "id": "rare13",
-  "reciter": "كامل يوسف البهتيمي",
-  "label": "سورة طه 1-54 — قرآن جمعة من مسجد عمر مكرم بالقاهرة، 1963",
-  "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/kamelyossofalbahtimym3raj/57--%D8%B7%D9%87%201-54%20%D9%82%D8%B1%D8%A3%D9%86%20%D8%AC%D9%85%D8%B9%D8%A9%20%D9%85%D9%86%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%B9%D9%85%D8%B1%20%D9%85%D9%83%D8%B1%D9%85%20%D8%A8%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9%20%D8%B9%D8%A7%D9%85%201963%D9%85%20%D9%86%D8%B3%D8%AE%D8%A9%20%D9%83%D8%A7%D9%85%D9%84%D8%A9%20%D8%A8%D8%AC%D9%88%D8%AF%D8%A9%20%D9%86%D8%A7%D8%AF%D8%B1%D8%A9%20%D8%A8%D8%A7%D9%84%D8%B3%D8%B1%D8%B9%D8%A9%20%D8%A7%D9%84%D8%B7%D8%A8%D9%8A%D8%B9%D9%8A%D8%A9%20%D9%84%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84%20%D8%B1%D9%82%D9%85%201.mp3",
-  "dur": 1983
- },
- {
-  "id": "rare14",
-  "reciter": "عبد الباسط عبد الصمد",
-  "label": "سورة التكوير — بطريقته الفريدة (تسجيل نادر)",
-  "url": "./audio/rare/takwir-farida.mp3",
-  "dur": 1103
- },
- {
-  "id": "rare15",
-  "reciter": "عبد الباسط عبد الصمد",
-  "label": "الضحى والشرح والتين بالقراءات",
-  "url": "./audio/rare/abdulbasit-duha-sharh-tin.mp3",
-  "dur": 741,
-  "streamOnly": true
- }
+  {
+    "id": "rare1",
+    "reciter": "محمد رفعت",
+    "label": "سورة الطلاق — نسخة الإذاعة",
+    "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/original-mohammedrefat/65%20%D8%A7%D9%84%D8%B7%D9%84%D8%A7%D9%82%201-7%20%20%D9%86%D8%B3%D8%AE%D8%A9%20%D8%A7%D9%84%D8%A7%D8%B0%D8%A7%D8%B9%D8%A9%282%29.mp3",
+    "dur": 1229
+  },
+  {
+    "id": "rare2",
+    "reciter": "محمد رفعت",
+    "label": "سورة الجن — نسخة إذاعة القرآن الكريم",
+    "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/original-mohammedrefat/72-1%20%D8%A7%D9%84%D8%AC%D9%86%201-28%20%D9%86%D8%B3%D8%AE%D8%A9%20%D8%A7%D8%B0%D8%A7%D8%B9%D8%A9%20%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85.mp3",
+    "dur": 1667
+  },
+  {
+    "id": "rare3",
+    "reciter": "محمد رفعت",
+    "label": "سورة الرحمن — التلاوة الثالثة (صوت القاهرة)",
+    "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/original-mohammedrefat/55-3%20%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86%201-78%20%D8%A7%D9%84%D8%AA%D9%84%D8%A7%D9%88%D8%A9%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB%D8%A9%20-%D9%86%D8%B3%D8%AE%D8%A9%20%D8%B5%D9%88%D8%AA%20%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9.mp3",
+    "dur": 1746
+  },
+  {
+    "id": "rare4",
+    "reciter": "محمد رفعت",
+    "label": "سورة الحديد 9-12",
+    "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/original-mohammedrefat/57%20%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF%209-12.mp3",
+    "dur": 643
+  },
+  {
+    "id": "rare5",
+    "reciter": "كامل يوسف البهتيمي",
+    "label": "من أواخر يوسف وبداية الرعد — إذاعة بغداد الدولية، الستينات",
+    "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/kamelyossofalbahtimym3raj/383--%D9%85%D9%86%20%D8%A7%D9%88%D8%A7%D8%AE%D8%B1%20%D8%B3%D9%88%D8%B1%D8%A9%20%D9%8A%D9%88%D8%B3%D9%81%20%D9%88%20%D8%A8%D8%AF%D8%A7%D9%8A%D8%A9%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B1%D8%B9%D8%AF%20%D9%85%D9%86%20%D8%A7%D8%B0%D8%A7%D8%B9%D8%A9%20%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF%20%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A%D8%A9%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B3%D8%AA%D9%8A%D9%86%D8%A7%D8%AA-%20%D8%A5%D8%B0%D8%A7%D8%B9%D9%8A%D8%A9.mp3",
+    "dur": 1229
+  },
+  {
+    "id": "rare6",
+    "reciter": "كامل يوسف البهتيمي",
+    "label": "سورة مريم 41-76 — إذاعية",
+    "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/kamelyossofalbahtimym3raj/375--%D9%85%D8%B1%D9%8A%D9%85%2041-76%20-%20%D8%A5%D8%B0%D8%A7%D8%B9%D9%8A%D8%A9.mp3",
+    "dur": 1739
+  },
+  {
+    "id": "rare7",
+    "reciter": "كامل يوسف البهتيمي",
+    "label": "من الضحى إلى العاديات — الختمة المجودة",
+    "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/kamelyossofalbahtimym3raj/381--%D9%85%D9%86%20%D8%A7%D9%84%D8%B6%D8%AD%D9%89%20%D8%A5%D9%84%D9%89%20%D8%A7%D9%84%D8%B9%D8%A7%D8%AF%D9%8A%D8%A7%D8%AA-%20%D8%A7%D9%84%D8%AE%D8%AA%D9%85%D8%A9%20%D8%A7%D9%84%D9%85%D8%AC%D9%88%D8%AF%D8%A9.mp3",
+    "dur": 1734
+  },
+  {
+    "id": "rare8",
+    "reciter": "كامل يوسف البهتيمي",
+    "label": "سورة هود 24-47 — إذاعية",
+    "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/kamelyossofalbahtimym3raj/385--%D9%87%D9%88%D8%AF%2024-47-%20%D8%A5%D8%B0%D8%A7%D8%B9%D9%8A%D8%A9.mp3",
+    "dur": 1721
+  },
+  {
+    "id": "rare9",
+    "reciter": "محمد صديق المنشاوي",
+    "label": "سورة النساء 43-87 — المرتل النادر",
+    "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/minshawymortal2026-tilawah.net/11-%D8%B3%D9%88%D8%B1%D8%A9_%D8%A7%D9%84%D9%86%D8%B3%D8%A7%D8%A1_43_87_%D8%A7%D9%84%D9%81%D9%82%D8%B1%D8%A9_11_%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84_%D8%A7%D9%84%D9%86%D8%A7%D8%AF%D8%B1_%D9%84%D9%84%D8%B4%D9%8A%D8%AE_%D8%A7%D9%84%D9%85%D9%86%D8%B4%D8%A7%D9%88%D9%8A_tilawah.net.mp3",
+    "dur": 1145
+  },
+  {
+    "id": "rare10",
+    "reciter": "محمد صديق المنشاوي",
+    "label": "سورة آل عمران 29-74 — المرتل النادر",
+    "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/minshawymortal2026-tilawah.net/10-%D8%B3%D9%88%D8%B1%D8%A9_%D8%A7%D9%93%D9%84_%D8%B9%D9%85%D8%B1%D8%A7%D9%86_29_74_%D8%A7%D9%84%D9%81%D9%82%D8%B1%D8%A9_10_%D8%A7%D9%84%D8%B4%D9%8A%D8%AE_%D8%A7%D9%84%D9%85%D9%86%D8%B4%D8%A7%D9%88%D9%8A_%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84_%D8%A7%D9%84%D9%86%D8%A7%D8%AF%D8%B1_tilawah.net.mp3",
+    "dur": 1261
+  },
+  {
+    "id": "rare11",
+    "reciter": "محمد صديق المنشاوي",
+    "label": "سورة الأعراف — المرتل النادر",
+    "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/minshawymortal2026-tilawah.net/18-%D8%B3%D9%88%D8%B1%D8%A9_%D8%A7%D9%84%D8%A7%D9%94%D8%B9%D8%B1%D8%A7%D9%81_26_72_%D8%A7%D9%84%D9%81%D9%82%D8%B1%D8%A9_18_%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D9%84_%D8%A7%D9%84%D9%86%D8%A7%D8%AF%D8%B1_%D9%84%D9%84%D8%B4%D9%8A%D8%AE_%D8%A7%D9%84%D9%85%D9%86%D8%B4%D8%A7%D9%88%D9%8A_tilawah.net.mp3",
+    "dur": 1267
+  },
+  {
+    "id": "rare12",
+    "reciter": "محمد رفعت",
+    "label": "سورة الحشر 2-4",
+    "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/original-mohammedrefat/59%20%D8%A7%D9%84%D8%AD%D8%B4%D8%B1%202-4.mp3",
+    "dur": 322
+  },
+  {
+    "id": "rare13",
+    "reciter": "كامل يوسف البهتيمي",
+    "label": "سورة طه 1-54 — قرآن جمعة من مسجد عمر مكرم بالقاهرة، 1963",
+    "url": "https://eu2.contabostorage.com/018496f096a743d69d0dde1ba7d2c739:tilawah/kamelyossofalbahtimym3raj/57--%D8%B7%D9%87%201-54%20%D9%82%D8%B1%D8%A3%D9%86%20%D8%AC%D9%85%D8%B9%D8%A9%20%D9%85%D9%86%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%B9%D9%85%D8%B1%20%D9%85%D9%83%D8%B1%D9%85%20%D8%A8%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9%20%D8%B9%D8%A7%D9%85%201963%D9%85%20%D9%86%D8%B3%D8%AE%D8%A9%20%D9%83%D8%A7%D9%85%D9%84%D8%A9%20%D8%A8%D8%AC%D9%88%D8%AF%D8%A9%20%D9%86%D8%A7%D8%AF%D8%B1%D8%A9%20%D8%A8%D8%A7%D9%84%D8%B3%D8%B1%D8%B9%D8%A9%20%D8%A7%D9%84%D8%B7%D8%A8%D9%8A%D8%B9%D9%8A%D8%A9%20%D9%84%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84%20%D8%B1%D9%82%D9%85%201.mp3",
+    "dur": 1983
+  }
 ]
