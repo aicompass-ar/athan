@@ -612,3 +612,4 @@ select{
 .qr-img{display:block;width:min(260px,68vw);height:auto;margin:0 auto;border-radius:10px}
 
 #adhan-fix[hidden],#adhan-armed[hidden]{display:none!important}
+a.primary-btn{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px}

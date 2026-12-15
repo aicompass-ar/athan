@@ -842,6 +842,8 @@ function paintArmedLine() {
 }
 
 function paintNativeHints() {
+  const apkCard = document.getElementById('apk-card');
+  if (apkCard) apkCard.hidden = inNativeApp();
   if (typeof window.AthanNative?.playScheduledFallback === 'function') {
     $('#volume-label').textContent = 'مستوى صوت تجربة الأذان';
     $('#adhan-volume-hint').textContent = 'الأذان في ميعاده بيتبع مستوى صوت الرنين. في الصامت أو الاهتزاز مش هيطلع صوت.';
@@ -914,7 +916,7 @@ function showInstallCard() {
   card.id = 'install-card';
   card.className = 'note-card';
   card.style.borderStyle = 'solid';
-  card.innerHTML = '<strong>ثبّت التطبيق</strong><p>خليه على الشاشة الرئيسية زي أي تطبيق، ويفتح من غير نت.</p>';
+  card.innerHTML = '<strong>الصفحة على الشاشة</strong><p>تفتح من غير نت. الأذان هنا بيرن والتطبيق مفتوح بس.</p>';
   const btn = document.createElement('button');
   btn.className = 'primary-btn';
   btn.style.marginTop = '10px';
@@ -927,8 +929,8 @@ function showInstallCard() {
     card.remove();
   });
   card.appendChild(btn);
-  const note = document.querySelector('.note-card');
-  if (note) note.parentNode.insertBefore(card, note);
+  const anchor = document.getElementById('apk-card') || document.querySelector('.note-card');
+  if (anchor) anchor.insertAdjacentElement('afterend', card);
 }
 
 /* ---------------- تشغيل ---------------- */

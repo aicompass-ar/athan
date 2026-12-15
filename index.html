@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المؤذن">
-<link rel="stylesheet" href="./css/fonts.css?v=79">
-<link rel="stylesheet" href="./css/app.css?v=79">
+<link rel="stylesheet" href="./css/fonts.css?v=80">
+<link rel="stylesheet" href="./css/app.css?v=80">
 </head>
 <body>
 <div class="app">
@@ -67,6 +67,12 @@
             <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>
             <span id="place-label">زاوية النجار — قليوب</span>
             <button class="ghost-btn" id="use-location">حدّد موقعي</button>
+          </div>
+
+          <div class="note-card" id="apk-card">
+            <strong>تطبيق الأندرويد</strong>
+            <p>الأذان بيرن لوحده في ميعاد كل صلاة، حتى والتليفون مقفول.</p>
+            <a class="primary-btn" id="apk-link" href="./athan.apk">نزّل التطبيق</a>
           </div>
 
           <div class="note-card" id="qr-card">
@@ -213,7 +219,7 @@
     <div class="sheet-body" role="dialog" aria-label="الإعدادات">
       <div class="sheet-handle"></div>
       <h2>الإعدادات</h2>
-      <p class="field-hint" id="athan-version">واجهة 79</p>
+      <p class="field-hint" id="athan-version">واجهة 80</p>
 
       <div class="field">
         <label for="month-calendar">تقويم جدول الشهر</label>
@@ -356,7 +362,7 @@
 <script>
 (function () {
   if (!('serviceWorker' in navigator)) return;
-  var build = 'athan-shell-v79';
+  var build = 'athan-shell-v80';
   var refreshing = false;
   function checkController() {
     var worker = navigator.serviceWorker.controller;
@@ -388,6 +394,6 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) update(); });
 })();
 </script>
-<script type="module" src="./js/app.js?v=79"></script>
+<script type="module" src="./js/app.js?v=80"></script>
 </body>
 </html>
