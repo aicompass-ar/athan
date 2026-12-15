@@ -318,6 +318,8 @@ function syncNative(times, tomorrow) {
 
 function checkAdhan(times, now) {
   if (!settings.adhanOn) return;
+  // في المتصفح لوحده مفيش أذان بيرنّ من الصفحة. جوه التطبيق المنبه بتاع أندرويد هو اللي بيرنّ.
+  if (!window.AthanNative) return;
   for (const p of PRAYERS) {
     if (p.notPrayer) continue;
     const at = times[p.key];
@@ -333,9 +335,7 @@ function checkAdhan(times, now) {
       if (window.AthanNative?.handlesScheduledAdhan?.(realAt)) continue;
       if (typeof window.AthanNative?.playScheduledFallback === 'function') {
         window.AthanNative.playScheduledFallback(p.name, realAt);
-        continue;
       }
-      playAdhan(p);
     }
   }
 }

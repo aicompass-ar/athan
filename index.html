@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المؤذن — مواقيت الصلاة والأذان</title>
+<meta name="description" content="مواقيت الصلاة والأذان والأذكار والقرآن في تطبيق واحد. مجاني، بدون إعلانات، وبدون تسجيل.">
+<meta name="theme-color" content="#0B1B29">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المؤذن">
+<link rel="stylesheet" href="./css/fonts.css?v=92">
+<link rel="stylesheet" href="./css/app.css?v=92">
+</head>
+<body>
+<div class="app">
+
+  <main id="screens">
+
+    <!-- ============ الصلاة ============ -->
+    <section class="screen is-active" data-screen="prayer">
+      <header class="topbar">
+        <button class="icon-btn" id="open-month" aria-label="مواقيت الشهر">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M7.5 13.8h2.4M14 13.8h2.4M7.5 17h2.4M14 17h2.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.2a8.8 8.8 0 1 0 5.3 11.2A7.3 7.3 0 0 1 15.5 3.2Z" fill="currentColor"/></svg>
+          <h1>المؤذن</h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="speak-next" role="switch" aria-label="الأذان في وقته" aria-checked="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 4V6L7 10H4Z" fill="currentColor"/><path class="speaker-waves" d="M15.5 9a4.5 4.5 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="speaker-waves" d="M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="speaker-off" d="m16 10 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <button class="icon-btn" id="open-settings" aria-label="الإعدادات">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.4-2.3 1a7.4 7.4 0 0 0-1.7-1L15 3.5H9L8.6 6a7.4 7.4 0 0 0-1.7 1l-2.3-1-2 3.4L4.6 11a7.6 7.6 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h6l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.3 1 2-3.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="panes" id="panes">
+
+        <!-- ---------- الرئيسية: التاريخ + القبلة ---------- -->
+        <div class="pane" data-pane="0">
+          <div class="mihrab">
+            <svg class="mihrab-frame" viewBox="0 0 360 250" preserveAspectRatio="none" aria-hidden="true">
+              <path class="mf-outer" d="M6 220V152c0-46 28-80 78-100 22-9 46-19 96-40 50 21 74 31 96 40 50 20 78 54 78 100v68c0 11-9 20-20 20H26c-11 0-20-9-20-20Z"/>
+              <path class="mf-inner" d="M20 214V156c0-40 24-70 68-88 22-9 46-19 92-38 46 19 70 29 92 38 44 18 68 48 68 88v58"/>
+            </svg>
+            <div class="mihrab-body">
+              <p class="hijri-date" id="date-line">—</p>
+              <p class="greg-date" id="tz-line"></p>
+            </div>
+          </div>
+
+          <div class="cd-row">
+            <span class="cd-name" id="next-name">—</span>
+            <span class="cd-time" id="cn-time">00:00:00</span>
+          </div>
+
+          <ul class="times-list" id="times-list"></ul>
+
+          <div class="loc-row">
+            <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>
+            <span id="place-label"></span>
+            <button class="ghost-btn" id="use-location">حدّد موقعي</button>
+          </div>
+
+          <div class="note-card" id="apk-card">
+            <strong>تطبيق الأندرويد</strong>
+            <p>الأذان بيرن لوحده في ميعاد كل صلاة، حتى والتليفون مقفول.</p>
+            <a class="primary-btn" id="apk-link" href="./athan.apk">نزّل التطبيق</a>
+            <details class="apk-steps">
+              <summary>إزاي تنزّله</summary>
+              <ol>
+                <li>دوس «نزّل التطبيق».</li>
+                <li>لما التحميل يخلص، اضغط على ملف athan.apk من شريط التحميلات.</li>
+                <li>لو سأل «السماح بتثبيت تطبيقات من المصدر ده؟» اختار «السماح».</li>
+                <li>اضغط «تثبيت».</li>
+                <li>افتح التطبيق واختار «حدّد موقعي» عشان المواقيت تظبط على مكانك.</li>
+              </ol>
+              <p class="apk-steps-note">على سامسونج: «تثبيت تطبيقات غير معروفة» ← كروم ← «السماح من هذا المصدر».</p>
+            </details>
+          </div>
+
+          <div class="note-card" id="qr-card">
+            <p class="qr-line">شارك تأجر</p>
+            <img class="qr-img" src="./assets/qr-apk.svg" alt="كود QR لتحميل التطبيق" width="260" height="260">
+          </div>
+
+        </div>
+
+        <!-- ---------- الأسبوع ---------- -->
+        <div class="pane" data-pane="1">
+          <h2 class="pane-title">مواقيت الأسبوع</h2>
+          <div class="table-wrap"><table class="month-table" id="week-table"></table></div>
+        </div>
+
+        <!-- ---------- الشهر ---------- -->
+        <div class="pane" data-pane="2">
+          <h2 class="pane-title" id="month-title">مواقيت الشهر</h2>
+          <div class="table-wrap"><table class="month-table" id="month-table"></table></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ القرآن ============ -->
+    <section class="screen" data-screen="quran">
+      <header class="topbar">
+        <div class="brand">
+          <h1>القرآن الكريم</h1>
+        </div>
+        <button class="chip" id="open-reciters">
+          <span id="reciter-name">المنشاوي</span>
+          <svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input id="surah-search" type="search" inputmode="search" placeholder="ابحث عن سورة" autocomplete="off">
+      </div>
+      <ul class="surah-list" id="surah-list"></ul>
+    </section>
+
+    <!-- ============ تلاوات نادرة ومميزة ============ -->
+    <section class="screen" data-screen="rare">
+      <header class="topbar">
+        <div class="brand"><h1>تلاوات نادرة</h1></div>
+      </header>
+      <p class="rare-sub">تسجيلات إذاعية وختمات قديمة بصوت كبار القرّاء</p>
+      <div class="rare-list" id="rare-strip"></div>
+    </section>
+
+    <!-- ============ الأذكار ============ -->
+    <section class="screen" data-screen="adhkar">
+      <header class="topbar">
+        <div class="brand"><h1>الأذكار</h1></div>
+      </header>
+      <div class="adhkar-grid" id="adhkar-grid"></div>
+    </section>
+
+    <!-- ============ تفاصيل أذكار ============ -->
+    <section class="screen screen-sub" data-screen="adhkar-detail">
+      <header class="topbar">
+        <button class="icon-btn" id="adhkar-back" aria-label="رجوع">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="brand"><h1 id="adhkar-title">—</h1></div>
+
+      </header>
+      <div class="sub-row">
+        <p class="sub-line" id="adhkar-sub">—</p>
+        <button class="link-btn" id="adhkar-reset" hidden>تصفير</button>
+      </div>
+      <div class="adhkar-items" id="adhkar-items"></div>
+    </section>
+
+  </main>
+
+  <!-- ============ مشغل القرآن ============ -->
+  <div class="player" id="player" hidden>
+    <div class="player-main">
+      <div class="player-info">
+        <span class="player-surah" id="player-surah">—</span>
+        <span class="player-reciter" id="player-reciter">—</span>
+      </div>
+      <button class="skip-btn" id="player-back" type="button" aria-label="رجوع ١٥ ثانية">−15</button>
+      <button class="skip-btn" id="player-fwd" type="button" aria-label="تقدّم ١٥ ثانية">+15</button>
+      <button class="player-btn" id="player-toggle" aria-label="تشغيل">
+        <svg viewBox="0 0 24 24" id="player-icon" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5Z" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <div class="player-track" id="player-track"><span id="player-progress"></span></div>
+    <div class="player-actions">
+      <button class="mini-btn" id="player-prev" aria-label="السورة السابقة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5.5v13L8 12l9-6.5Z" fill="currentColor"/><rect x="5" y="5.5" width="1.8" height="13" rx=".9" fill="currentColor"/></svg>
+      </button>
+      <button class="mini-btn" id="player-next" aria-label="السورة التالية">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13L16 12 7 5.5Z" fill="currentColor"/><rect x="17.2" y="5.5" width="1.8" height="13" rx=".9" fill="currentColor"/></svg>
+      </button>
+      <button class="mini-btn" id="player-repeat" aria-label="تكرار">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a5 5 0 0 1 5-5h9m0 0-3-3m3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 15a5 5 0 0 1-5 5H6m0 0 3 3m-3-3 3-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="mini-btn" id="player-download" aria-label="تحميل للسورة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 17.5h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
+      <button class="mini-btn" id="player-close" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ تنبيه الأذان (لو المتصفح منع التشغيل) ============ -->
+  <div class="adhan-banner" id="adhan-banner" hidden>
+    <div class="ab-text">
+      <strong id="adhan-banner-title">حان وقت الصلاة</strong>
+      <span>اضغط عشان تسمع الأذان</span>
+    </div>
+    <button class="primary-btn ab-btn" id="adhan-banner-play">شغّل الأذان</button>
+    <button class="mini-btn" id="adhan-banner-close" aria-label="إغلاق">✕</button>
+  </div>
+
+  <!-- ============ شريط التنقل ============ -->
+  <nav class="tabbar" aria-label="التنقل">
+    <button class="tab is-active" data-go="prayer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.2a8.8 8.8 0 1 0 5.3 11.2A7.3 7.3 0 0 1 15.5 3.2Z" fill="currentColor"/></svg>
+      <span>الصلاة</span>
+    </button>
+    <button class="tab" data-go="quran">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5V5.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 20.5A2.5 2.5 0 0 1 7.5 18H19v3H7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>القرآن</span>
+    </button>
+    <button class="tab" data-go="rare">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 18v3.2M8.6 21.2h6.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="19.5" cy="5" r="1.4" fill="currentColor"/></svg>
+      <span>تلاوات نادرة</span>
+    </button>
+    <button class="tab" data-go="adhkar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+      <span>الأذكار</span>
+    </button>
+  </nav>
+
+  <!-- ============ الإعدادات ============ -->
+  <div class="sheet" id="sheet-settings" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-body" role="dialog" aria-label="الإعدادات">
+      <div class="sheet-handle"></div>
+      <h2>الإعدادات</h2>
+      <p class="field-hint" id="athan-version">واجهة 92</p>
+
+      <div class="field">
+        <label for="month-calendar">تقويم جدول الشهر</label>
+        <select id="month-calendar">
+          <option value="hijri">هجري</option>
+          <option value="gregorian">ميلادي</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="hijri-offset">تعديل التاريخ الهجري</label>
+        <select id="hijri-offset">
+          <option value="-2">ناقص يومين</option>
+          <option value="-1">ناقص يوم</option>
+          <option value="0" selected>بدون تعديل</option>
+          <option value="1">زائد يوم</option>
+          <option value="2">زائد يومين</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="country-select">الدولة</label>
+        <select id="country-select"></select>
+      </div>
+
+      <div class="field">
+        <label for="city-select">المدينة / المنطقة</label>
+        <select id="city-select"></select>
+        <p class="field-hint">اختار بلدك ومدينتك، والمواقيت وطريقة الحساب وفرق التوقيت كلهم بيتظبطوا عليها. <span id="auto-hint">«تلقائي» بياخد موقعك من الجهاز.</span></p>
+      </div>
+
+      <div class="field">
+        <label>موقع الموبايل</label>
+        <div class="seg" role="group">
+          <button type="button" data-auto="0">يدوي — المدينة اللي فوق</button>
+          <button type="button" data-auto="1">تلقائي — من الموبايل</button>
+        </div>
+        <p class="field-hint">مقفول افتراضيًا: المواقيت بتتحسب على المدينة اللي اخترتها، ومفيش أي طلب لموقعك.</p>
+      </div>
+
+      <div class="field">
+        <label for="method-select">طريقة حساب المواقيت</label>
+        <select id="method-select"></select>
+      </div>
+
+      <div class="field">
+        <label>مذهب العصر</label>
+        <div class="segmented" id="madhab-seg">
+          <button data-madhab="1" class="is-on">الشافعي</button>
+          <button data-madhab="2">الحنفي</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>شكل الوقت</label>
+        <div class="segmented" id="hour-seg">
+          <button data-hour12="1" class="is-on">١٢ ساعة</button>
+          <button data-hour12="0">٢٤ ساعة</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>التوقيت الصيفي</label>
+        <div class="segmented" id="dst-seg">
+          <button data-dst="auto" class="is-on">تلقائي</button>
+          <button data-dst="off">مقفول</button>
+        </div>
+        <p class="field-hint">لو قافله، المواقيت بتتحسب على التوقيت الشتوي بتاع البلد، حتى لو الموبايل حوّل للتوقيت الصيفي لوحده.</p>
+      </div>
+
+      <div class="field">
+        <label>فرق التوقيت عن جرينتش</label>
+        <div class="segmented" id="tz-seg">
+          <button data-tzmode="auto" class="is-on">تلقائي</button>
+          <button data-tzmode="manual">يدوي</button>
+        </div>
+        <div class="offsets-list" id="tz-list" hidden>
+          <div class="off-row">
+            <span class="off-name">UTC</span>
+            <div class="off-ctrl">
+              <button class="off-btn" data-tz="-1" aria-label="قلّل نص ساعة">−</button>
+              <span class="off-val" id="tz-val">+2</span>
+              <button class="off-btn" data-tz="1" aria-label="زوّد نص ساعة">+</button>
+            </div>
+          </div>
+        </div>
+        <p class="field-hint" id="tz-hint">المواقيت بتتعرض بتوقيت الموبايل.</p>
+      </div>
+
+      <div class="field">
+        <label>تعديل مواقيت الأذان</label>
+        <div class="offsets-list" id="offsets-list"></div>
+        <p class="field-hint">قدّم أو أخّر كل صلاة بالدقايق عشان تطابق أذان مسجدك. التعديل بيمشي على المواقيت وعلى منبهات أندرويد نفسها.</p>
+        <button class="ghost-btn wide" id="offsets-reset">رجّع المواقيت زي الحساب</button>
+      </div>
+
+      <div class="field">
+        <label for="voice-select">صوت الأذان</label>
+        <select id="voice-select"></select>
+        <p class="field-hint" id="voice-place"></p>
+      </div>
+
+      <div class="field" id="custom-adhan-field" hidden>
+        <label>أذان من موبايلك</label>
+        <p class="field-hint" id="custom-adhan-name">مفيش ملف مختار.</p>
+        <div class="offsets-list">
+          <button class="ghost-btn" id="custom-pick" type="button">اختار ملف أذان</button>
+          <button class="ghost-btn" id="custom-clear" type="button" hidden>امسح الملف</button>
+        </div>
+        <p class="field-hint">mp3 أو m4a أو ogg. الملف بيتحفظ جوّه التطبيق، وبيشتغل في ميعاد الصلاة والتليفون مقفول. الملف مش بينتقل لموبايل جديد — هتختاره تاني هناك.</p>
+      </div>
+
+      <div class="field">
+        <label>السور المحفوظة على الموبايل</label>
+        <p class="field-hint" id="saved-summary">…</p>
+        <div class="offsets-list" id="saved-list"></div>
+        <p class="field-hint">أي سورة بتشغّلها بتتحفظ كاملة، وبعد كده بتشتغل من غير نت. امسح اللي مش محتاجه عشان توفّر مساحة.</p>
+        <button class="ghost-btn wide" id="saved-clear" type="button" hidden>امسح كل السور المحفوظة</button>
+      </div>
+
+      <div class="field">
+        <label id="volume-label" for="volume-range">مستوى صوت الأذان</label>
+        <div class="vol-row">
+          <button class="off-btn" id="vol-down" type="button" aria-label="قلّل الصوت">−</button>
+          <input type="range" id="volume-range" min="0" max="100" step="5" value="100" aria-label="مستوى الصوت">
+          <button class="off-btn" id="vol-up" type="button" aria-label="زوّد الصوت">+</button>
+          <span class="vol-val" id="vol-val">100%</span>
+        </div>
+        <p class="field-hint" id="adhan-volume-hint">بيتحكم في الأذان المسموع من الصفحة وفي «جرّب الأذان».</p>
+      </div>
+
+      <div class="field row">
+        <div>
+          <label class="inline">الأذان في وقته</label>
+          <p class="field-hint adhan-hint">بيرن لوحده في ميعاد كل صلاة والتطبيق مفتوح. لو الصلاة عدّت والتطبيق كان مقفول، الأذان مايرنّش تاني — بيرن مرة واحدة في وقته.</p>
+        </div>
+        <button class="switch" id="toggle-adhan" role="switch" aria-checked="true"><span></span></button>
+      </div>
+      <p class="field-hint center" id="adhan-armed" hidden></p>
+      <button class="ghost-btn wide" id="adhan-fix" type="button" hidden>الأذان مش متظبط — دوس لتفعيل «المنبهات والتذكيرات»</button>
+
+      <div class="field row">
+        <div>
+          <label class="inline">إشعار على الشاشة</label>
+          <p class="field-hint">إشعار بوقت الصلاة</p>
+        </div>
+        <button class="switch" id="toggle-notify" role="switch" aria-checked="true"><span></span></button>
+      </div>
+
+      <button class="primary-btn" id="test-adhan">جرّب الأذان</button>
+      <button class="ghost-btn wide" data-close>تمام</button>
+      <p class="field-hint center">بدون إعلانات وبدون تتبع. التطبيق شغال من غير نت بعد أول فتحة.</p>
+    </div>
+  </div>
+
+  <!-- ============ اختيار القارئ ============ -->
+  <div class="sheet" id="sheet-reciters" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-body" role="dialog" aria-label="اختيار القارئ">
+      <div class="sheet-handle"></div>
+      <h2>اختر القارئ</h2>
+      <div class="reciter-list" id="reciter-list"></div>
+      <button class="ghost-btn wide" data-close>تمام</button>
+    </div>
+  </div>
+
+</div>
+<script>
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  var build = 'athan-shell-v92';
+  var refreshing = false;
+  function checkController() {
+    var worker = navigator.serviceWorker.controller;
+    if (!worker || refreshing || !navigator.onLine) return;
+    var channel = new MessageChannel();
+    var timeout = setTimeout(function () { channel.port1.close(); }, 2000);
+    channel.port1.onmessage = function (event) {
+      clearTimeout(timeout);
+      channel.port1.close();
+      if (!/^athan-shell-v[0-9]+$/.test(event.data) || Number(event.data.split('v').pop()) <= Number(build.split('v').pop()) || refreshing) return;
+      // Reload at most once per release in this tab; keep settings and downloads.
+      try {
+        if (sessionStorage.getItem('athan.reloaded') === event.data) return;
+        sessionStorage.setItem('athan.reloaded', event.data);
+      } catch { return; }
+      refreshing = true;
+      location.reload();
+    };
+    worker.postMessage('athan-release', [channel.port2]);
+  }
+  navigator.serviceWorker.addEventListener('controllerchange', checkController);
+  var registration = navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+  function update() {
+    if (navigator.onLine) registration.then(function (reg) { return reg.update(); }).catch(function () {});
+  }
+  registration.then(checkController).catch(function () {});
+  window.addEventListener('online', update);
+  window.addEventListener('pageshow', function (event) { if (event.persisted) update(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) update(); });
+})();
+</script>
+<script type="module" src="./js/app.js?v=92"></script>
+</body>
+</html>
