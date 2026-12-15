@@ -29,3 +29,6 @@ python3 -m http.server 8080
 ## Publishing
 
 Run `./scripts/bump-release.sh NUMBER` (next higher integer) before each web deploy. It updates the shell cache version, the HTML release marker, and its asset query strings together. Do not reset WebView storage for an ordinary update.
+
+## ملاحظة
+صفحة التطبيق على الويب اتشالت بناءً على طلب صاحب التطبيق. ملف الـAPK لسه متاح على نفس المسار: `athan.apk`.
