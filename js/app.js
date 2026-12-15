@@ -352,6 +352,12 @@ function paintVoicePlace() {
   el.textContent = v && v.place ? v.place : '';
 }
 
+function paintAutoPlace() {
+  $$('[data-auto]').forEach(b => b.classList.toggle('is-on', (b.dataset.auto === '1') === !!settings.autoPlace));
+  const ul = $('#use-location');
+  if (ul) ul.hidden = !settings.autoPlace;
+}
+
 function paintCustomAdhan() {
   const field = $('#custom-adhan-field');
   if (field) field.hidden = !inNativeApp();
@@ -650,6 +656,7 @@ function paintZone() {
 function applyZone() {
   setZoneShift(zoneShiftFor(settings));
   setHour12(settings.hour12);
+  paintAutoPlace();
   cache.key = '';
   paintZone();
   renderPrayer();
@@ -830,6 +837,13 @@ function wireSettings() {
   $('#test-adhan').addEventListener('click', e => { if (e.isTrusted) toggleAdhanPreview(); });
   $('#adhan-fix')?.addEventListener('click', () => { window.AthanNative?.openExactAlarmSettings?.(); });
   $('#use-location').addEventListener('click', useMyLocation);
+  $$('[data-auto]').forEach(b => b.addEventListener('click', () => {
+    const auto = b.dataset.auto === '1';
+    set('autoPlace', auto);
+    paintAutoPlace();
+    if (auto) toast('هنجيب موقعك من الموبايل لما تدوس «حدّد موقعي»');
+    else toast('المواقيت على المدينة اللي اخترتها');
+  }));
 }
 
 function useMyLocation() {
@@ -909,7 +923,7 @@ function paintNativeHints() {
   if (apkCard) apkCard.hidden = inNativeApp();
   if (inNativeApp()) {
     // على أندرويد تحديد الموقع من الجهاز مش شغال، فنشيله بدل ما نوعد بحاجة مبتحصلش
-    const ul = $('#use-location'); if (ul) ul.hidden = true;
+    const ul = $('#use-location'); if (ul) ul.hidden = !settings.autoPlace;
     const ah = $('#auto-hint'); if (ah) ah.hidden = true;
   }
   if (typeof window.AthanNative?.playScheduledFallback === 'function') {

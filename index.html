@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المؤذن">
-<link rel="stylesheet" href="./css/fonts.css?v=90">
-<link rel="stylesheet" href="./css/app.css?v=90">
+<link rel="stylesheet" href="./css/fonts.css?v=91">
+<link rel="stylesheet" href="./css/app.css?v=91">
 </head>
 <body>
 <div class="app">
@@ -230,7 +230,7 @@
     <div class="sheet-body" role="dialog" aria-label="الإعدادات">
       <div class="sheet-handle"></div>
       <h2>الإعدادات</h2>
-      <p class="field-hint" id="athan-version">واجهة 90</p>
+      <p class="field-hint" id="athan-version">واجهة 91</p>
 
       <div class="field">
         <label for="month-calendar">تقويم جدول الشهر</label>
@@ -260,6 +260,15 @@
         <label for="city-select">المدينة / المنطقة</label>
         <select id="city-select"></select>
         <p class="field-hint">اختار بلدك ومدينتك، والمواقيت وطريقة الحساب وفرق التوقيت كلهم بيتظبطوا عليها. <span id="auto-hint">«تلقائي» بياخد موقعك من الجهاز.</span></p>
+      </div>
+
+      <div class="field">
+        <label>موقع الموبايل</label>
+        <div class="seg" role="group">
+          <button type="button" data-auto="0">يدوي — المدينة اللي فوق</button>
+          <button type="button" data-auto="1">تلقائي — من الموبايل</button>
+        </div>
+        <p class="field-hint">مقفول افتراضيًا: المواقيت بتتحسب على المدينة اللي اخترتها، ومفيش أي طلب لموقعك.</p>
       </div>
 
       <div class="field">
@@ -392,7 +401,7 @@
 <script>
 (function () {
   if (!('serviceWorker' in navigator)) return;
-  var build = 'athan-shell-v90';
+  var build = 'athan-shell-v91';
   var refreshing = false;
   function checkController() {
     var worker = navigator.serviceWorker.controller;
@@ -424,6 +433,6 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) update(); });
 })();
 </script>
-<script type="module" src="./js/app.js?v=90"></script>
+<script type="module" src="./js/app.js?v=91"></script>
 </body>
 </html>

@@ -2,9 +2,11 @@
 const SKEY = 'athan.settings.v1';
 
 export const DEFAULTS = {
-  lat: 30.42,
-  lng: 31.20,
-  place: '',            // مفيش مكان افتراضي: المستخدم لازم يختار مرة
+  lat: 30.0444,         // القاهرة — المستخدم يغيّرها من الإعدادات
+  lng: 31.2357,
+  place: 'القاهرة',      // مكان يدوي افتراضي، مش من الموبايل
+  placeChosen: true,    // البلد والمدينة متظبطين من الأول
+  autoPlace: false,     // موقع الموبايل مقفول إلا لو المستخدم فتحه
   method: 'egypt',
   monthCalendar: 'hijri',
   hijriOffset: 0,
@@ -18,9 +20,9 @@ export const DEFAULTS = {
   // تعديل كل صلاة بالدقايق: موجب = تأخير، سالب = تقديم
   offsets: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
   // المنطقة الزمنية: تلقائي من الموبايل، أو يدوي، والتوقيت الصيفي يتقفل
-  tzZone: '',          // منطقة IANA للمدينة المختارة ('' = منطقة الموبايل)
-  country: 'auto',     // الدولة المختارة من القايمة
-  city: '0',           // ترتيب المدينة جوّه الدولة
+  tzZone: 'Africa/Cairo', // منطقة المدينة المختارة
+  country: 'eg',       // الدولة المختارة من القايمة
+  city: '0',           // القاهرة
   tzMode: 'auto',      // 'auto' | 'manual'
   tzOffset: 120,       // دقايق شرق جرينتش لما يكون يدوي (120 = UTC+2)
   dstMode: 'auto',     // 'auto' | 'off'
