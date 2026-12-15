@@ -33,6 +33,8 @@ export const VOICES = [
   { id: 'abdulbasit', name: 'الشيخ عبد الباسط عبد الصمد', file: './audio/adhan/abdulbasit.mp3' },
   { id: 'banna',      name: 'الشيخ محمود علي البنا',       file: './audio/adhan/banna.mp3' },
   { id: 'mulla',      name: 'الشيخ علي أحمد ملا — الحرم المكي', file: './audio/adhan/mulla.mp3' },
+  { id: 'refaat',     name: 'الشيخ محمد رفعت — أذان القاهرة',   file: './audio/adhan/refaat.mp3' },
+  { id: 'qatami',     name: 'الشيخ ناصر القطامي',              file: './audio/adhan/qatami.mp3' },
 ];
 
 function read() {
