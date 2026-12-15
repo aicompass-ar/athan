@@ -341,6 +341,31 @@ function checkAdhan(times, now) {
 }
 
 let adhanPreview = null;
+let customAdhanName = '';
+
+function paintCustomAdhan() {
+  const field = $('#custom-adhan-field');
+  if (field) field.hidden = !inNativeApp();
+  const nameEl = $('#custom-adhan-name');
+  if (nameEl) nameEl.textContent = customAdhanName || 'مفيش ملف مختار.';
+  const clear = $('#custom-clear');
+  if (clear) clear.hidden = !customAdhanName;
+  const pick = $('#custom-pick');
+  if (pick) pick.textContent = customAdhanName ? 'غيّر الملف' : 'اختار ملف أذان';
+}
+
+/* التطبيق بيقول لنا الملف المختار، ولو اتشال بنرجع لعبد الباسط لوحدنا */
+window.__athanCustomState = name => {
+  customAdhanName = name || '';
+  if (!customAdhanName && settings.voice === 'custom') {
+    set('voice', 'abdulbasit');
+    try { window.AthanNative?.setVoice?.('abdulbasit'); } catch {}
+  }
+  const sel = $('#voice-select');
+  if (sel && sel.querySelector('option[value=custom]')) sel.value = settings.voice;
+  paintCustomAdhan();
+};
+window.__athanToast = msg => { try { toast(String(msg || '')); } catch {} };
 
 function paintAdhanPreview(active) {
   const test = $('#test-adhan');
@@ -487,6 +512,11 @@ function fillSettings() {
     o.value = v.id; o.textContent = v.name;
     vSel.appendChild(o);
   });
+  if (inNativeApp()) {
+    const o = document.createElement('option');
+    o.value = 'custom'; o.textContent = 'أذان من موبايلك (ملف)';
+    vSel.appendChild(o);
+  }
   const monthCal = $('#month-calendar');
   if (monthCal) monthCal.value = settings.monthCalendar;
   const hijriOffset = $('#hijri-offset');
@@ -704,9 +734,21 @@ function wireSettings() {
   if (speak) speak.addEventListener('click', toggleScheduledAdhan);
   $('#method-select').addEventListener('change', e => { set('method', e.target.value); renderPrayer(); toast('تم تغيير طريقة الحساب'); });
   $('#voice-select').addEventListener('change', e => {
+    if (e.target.value === 'custom' && !customAdhanName) {
+      try { window.AthanNative?.pickCustomAdhan?.(); } catch {}
+      e.target.value = settings.voice;      // نستنى لما يختار ملف فعلاً
+      return;
+    }
     set('voice', e.target.value);
     try { if (window.AthanNative && window.AthanNative.setVoice) window.AthanNative.setVoice(e.target.value); } catch {}
-    toast('صوت الأذان: ' + voice().name);
+    toast('صوت الأذان: ' + (e.target.value === 'custom' ? (customAdhanName || 'ملفك') : voice().name));
+  });
+
+  $('#custom-pick')?.addEventListener('click', () => {
+    try { window.AthanNative?.pickCustomAdhan?.(); } catch {}
+  });
+  $('#custom-clear')?.addEventListener('click', () => {
+    try { window.AthanNative?.clearCustomAdhan?.(); } catch {}
   });
   $$('#madhab-seg button').forEach(b => b.addEventListener('click', () => { set('madhab', Number(b.dataset.madhab)); renderPrayer(); }));
   $$('#hour-seg button').forEach(b => b.addEventListener('click', () => {

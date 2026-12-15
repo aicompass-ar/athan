@@ -31,6 +31,8 @@ export const OFFSET_LIMIT = 30;
 
 export const VOICES = [
   { id: 'abdulbasit', name: 'الشيخ عبد الباسط عبد الصمد', file: './audio/adhan/abdulbasit.mp3' },
+  { id: 'banna',      name: 'الشيخ محمود علي البنا',       file: './audio/adhan/banna.mp3' },
+  { id: 'mulla',      name: 'الشيخ علي أحمد ملا — الحرم المكي', file: './audio/adhan/mulla.mp3' },
 ];
 
 function read() {
@@ -44,7 +46,7 @@ function read() {
 export const settings = read();
 
 // صوت اتشال من التطبيق: الاختيار القديم يرجع لعبد الباسط لوحده، من غير ما نسأل حد
-if (!VOICES.some(v => v.id === settings.voice)) settings.voice = VOICES[0].id;
+if (settings.voice !== 'custom' && !VOICES.some(v => v.id === settings.voice)) settings.voice = VOICES[0].id;
 
 // تأكيد إن تعديلات المواقيت موجودة وكلها أرقام في الحدود
 settings.offsets = OFFSET_KEYS.reduce((acc, k) => {
