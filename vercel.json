@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/athan.apk", "destination": "https://aicompass-ar.github.io/athan/athan.apk", "permanent": false },
+    { "source": "/athan-:v.apk", "destination": "https://aicompass-ar.github.io/athan/athan-:v.apk", "permanent": false }
+  ]
+}
