@@ -346,6 +346,26 @@ select{
   background:var(--night-600);color:var(--ink-dim);font:600 15px var(--font-ui);
 }
 .segmented button.is-on{background:var(--sand-soft);color:var(--sand);border-color:rgba(233,205,139,.45)}
+
+/* اختيار الموقع: الخانة المختارة لازم تبان من غير ما تعتمد على اللون لوحده */
+.seg{display:flex;gap:8px}
+.seg button{
+  flex:1;min-height:52px;padding:0 10px;border-radius:14px;border:2px solid var(--line);
+  background:var(--night-600);color:var(--ink-dim);font:600 15px var(--font-ui);
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.seg button::before{
+  content:"";width:18px;height:18px;border-radius:50%;flex:none;
+  border:2px solid currentColor;opacity:.5;
+}
+.seg button.is-on{
+  background:var(--sand);border-color:var(--sand-deep);color:#0F2436;font-weight:800;
+}
+.seg button.is-on::before{
+  content:"✓";display:grid;place-items:center;width:18px;height:18px;
+  border-color:#0F2436;background:#0F2436;color:var(--sand);
+  font:800 12px/1 var(--font-ui);opacity:1;
+}
 .switch{
   width:58px;height:34px;border-radius:99px;border:1px solid var(--line);flex:none;
   background:rgba(255,255,255,.08);position:relative;transition:background .18s;

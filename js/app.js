@@ -353,7 +353,11 @@ function paintVoicePlace() {
 }
 
 function paintAutoPlace() {
-  $$('[data-auto]').forEach(b => b.classList.toggle('is-on', (b.dataset.auto === '1') === !!settings.autoPlace));
+  $$('[data-auto]').forEach(b => {
+    const on = (b.dataset.auto === '1') === !!settings.autoPlace;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
   const ul = $('#use-location');
   if (ul) ul.hidden = !settings.autoPlace;
 }
