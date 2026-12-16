@@ -31,8 +31,8 @@ function getTimes() {
     const p2 = todayParts(t);
     cache = {
       key: k,
-      times: applyOffsets(computeTimes(p, settings.lat, settings.lng, settings), settings.offsets),
-      tomorrow: applyOffsets(computeTimes(p2, settings.lat, settings.lng, settings), settings.offsets),
+      times: toWholeMinutes(applyOffsets(computeTimes(p, settings.lat, settings.lng, settings), settings.offsets)),
+      tomorrow: toWholeMinutes(applyOffsets(computeTimes(p2, settings.lat, settings.lng, settings), settings.offsets)),
     };
   }
   return cache;
@@ -288,6 +288,18 @@ function pushNativeConfig() {
 }
 
 /* وقت المنبه: بنقرّب لفوق لأقرب دقيقة، عشان الأذان مايسبقش الوقت أبدًا */
+/* وقت واحد لكل حاجة: العرض والعدّاد والمنبه كلهم على نفس الدقيقة، فالأذان مايسبقش اللي مكتوب.
+   التقريب لفوق دايمًا، فالوقت مايتقدّمش أبدًا. */
+function toWholeMinutes(times) {
+  const z = zoneShift() * 60000;
+  const out = {};
+  for (const k of Object.keys(times)) {
+    const t = times[k];
+    out[k] = t ? new Date(Math.ceil((t.getTime() - z) / 60000) * 60000 + z) : t;
+  }
+  return out;
+}
+
 function alarmMs(d) {
   const real = d.getTime() - zoneShift() * 60000;
   return Math.ceil(real / 60000) * 60000;
