@@ -253,8 +253,8 @@ export function setHour12(on) { hour12 = !!on; }
 
 export function formatTime(d) {
   if (!d) return '—';
-  // بنقرّب لفوق لأقرب دقيقة: الوقت المعروض مايسبقش الوقت الحقيقي أبدًا
-  const total = Math.ceil((d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 60);
+  // أقرب دقيقة، زي جدول الهيئة المصرية للمساحة
+  const total = Math.round((d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 60);
   const mins = ((total % 1440) + 1440) % 1440;
   const h = Math.floor(mins / 60), m = String(mins % 60).padStart(2, '0');
   if (!hour12) return `${String(h).padStart(2, '0')}:${m}`;
